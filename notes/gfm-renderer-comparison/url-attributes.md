@@ -26,7 +26,7 @@ A correct equality test exists. The [WHATWG URL Standard, section 4.6](https://u
 The category is not added because nothing would read it:
 
 - **No reader of categories today.** `compare()` tags each diff as `tag`, `attribute`, `text`, or `comment`, but no report reads those tags. The README tables use `similarity` and `diffs.length`, and [`scripts/diff-renderers.ts`](../../scripts/diff-renderers.ts) writes its own line diffs.
-- **Too few cases to label.** A measurement on Sat Nov 28 2026 found no URL-serialization-only difference in the 108 GitHub API cases, and 0 to 5 per renderer in the 672 GFM spec examples. The largest effect on mean similarity was 0.0014. The method: pair a removed and an added `href` or `src` token, then compare their WHATWG serializations against a fixed base.
+- **Too few cases to label.** A measurement on Sat Nov 28 2026, taken before `edge/entity-in-link-destination` was added, found no URL-serialization-only difference in the 108 GitHub API cases, and 0 to 5 per renderer in the 672 GFM spec examples. That case adds one such difference for each renderer that writes `café.pdf`. The largest effect on mean similarity was 0.0014. The method: pair a removed and an added `href` or `src` token, then compare their WHATWG serializations against a fixed base.
 - **Runtime-dependent results.** The label would depend on the runtime's URL implementation. A new Node.js version could change the results without a code change.
 
 ## When to re-evaluate
