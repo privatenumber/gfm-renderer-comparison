@@ -10,7 +10,7 @@ The API accuracy table compares each renderer with GitHub's `POST /markdown` out
 
 ## What each GitHub rendering does
 
-All 112 API corpus cases were rendered three ways and compared with [`compare()`](../../lib/compare.ts) against the cached `mode: gfm` HTML:
+The 112 API corpus cases that existed before `commonmark/no-smart-punctuation` and `edge/heading-attributes-literal` were added were rendered three ways and compared with [`compare()`](../../lib/compare.ts) against the cached `mode: gfm` HTML:
 
 | Rendering | How it was fetched | Cases structurally equal to `mode: gfm` | Main differences from `mode: gfm` |
 | - | - | - | - |
