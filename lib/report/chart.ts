@@ -106,13 +106,20 @@ const chartUrl = (
 };
 
 /**
- * Builds a GitHub-friendly bar chart as a `<picture>` element with separate
- * light/dark QuickChart SVGs (transparent background, Chart.js v4). Returned as
- * a Markdown-embeddable HTML string for the README's mdeval markers.
+ * Builds a GitHub-friendly bar chart as two linked QuickChart SVGs, one per
+ * GitHub theme (transparent background, Chart.js v4). Returned as a
+ * Markdown-embeddable HTML string for the README's mdeval markers.
+ *
+ * GitHub hides elements whose href ends in #gh-*-mode-only based on the GitHub
+ * theme. A <picture> media query follows the OS theme instead, and the fragment
+ * on an <img> src is lost when GitHub proxies it through camo.
+ * See notes/gfm-renderer-comparison/readme-charts.md
  */
-export const buildBarChart = (input: BarChartInput) => [
-	'<picture>',
-	`\t<source media="(prefers-color-scheme: dark)" srcset="${chartUrl(input, 'dark')}">`,
-	`\t<img alt="${input.title}" src="${chartUrl(input, 'light')}">`,
-	'</picture>',
-].join('\n');
+export const buildBarChart = (input: BarChartInput) => {
+	const lightUrl = chartUrl(input, 'light');
+	const darkUrl = chartUrl(input, 'dark');
+	return [
+		`<a href="${lightUrl}#gh-light-mode-only"><img alt="${input.title}" src="${lightUrl}"></a>`,
+		`<a href="${darkUrl}#gh-dark-mode-only"><img alt="${input.title}" src="${darkUrl}"></a>`,
+	].join('\n');
+};

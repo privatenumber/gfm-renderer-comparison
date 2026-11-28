@@ -27,7 +27,7 @@ export type AccuracyReport = {
 	total: number;
 	/** Number of official GFM-spec examples compared (0 when spec.json is absent). */
 	specTotal: number;
-	/** QuickChart `<picture>` bar chart of API mean similarity, ranked best→worst. */
+	/** QuickChart bar chart (light and dark GitHub theme versions) of API mean similarity, ranked best→worst. */
 	apiChart: string;
 	/** Markdown table: headline similarity vs the GitHub API (5 core columns). */
 	apiTable: string;
