@@ -253,18 +253,18 @@ Single mixed workload: the entire <!--mdeval speed.corpusKb-->6.5<!--/mdeval--> 
 
 ### Why no renderer is byte-identical to the API
 
-The residual gap to the GitHub API is almost entirely GitHub **post-processing that lives outside any markdown renderer**:
+The residual gap to the GitHub API is almost entirely GitHub **post-processing that most markdown renderers do not do**:
 
 - `rel="nofollow"` added to every link.
 - Server-side **syntax highlighting** of fenced code (`<span class="pl-*">`).
 - **Image proxying** through `camo.githubusercontent.com` + wrapping links.
-- **Alerts** (`> [!NOTE]`) rendered with injected octicon SVGs.
-- **`@mention`** hovercard links and **emoji** shortcode → Unicode substitution.
-- Task-list ARIA attributes (`aria-label`, `id`, `class="task-list-item-checkbox"`).
+- **Alerts** (`> [!NOTE]`) rendered with injected octicon SVGs. `comrak` renders the alert markup without the SVGs, and `pulldown-cmark` adds only a class to the `<blockquote>`.
+- **`@mention`** hovercard links and **emoji** shortcode → Unicode substitution (`comrak` substitutes emoji).
+- Task-list ARIA attributes (`aria-label`, `id`) and classes (`class="task-list-item-checkbox"`, which `comrak` also adds).
 - HTML sanitization (e.g. stripping `class` from raw `<div>`s) and the tagfilter.
 - HTML **comments stripped** as raw HTML, but kept literal inside code spans/blocks (with `class="notranslate"`), split by `|` in tables, and *unclosed* comments escaped as text. This `comments` category is the hardest: no renderer gets more than 1/15 structural matches.
 
-For pure **GFM correctness**, <!--mdeval specLeaders-->`micromark`, `remark-rehype`, `comrak`, `markdown-rs`, and `cmark-gfm`<!--/mdeval--> are effectively exact. To *visually* reproduce GitHub, any of them still needs a post-processing layer (highlighter, link/image rewriting, alert + emoji plugins), which is exactly what `marked-github` demonstrates.
+For pure **GFM correctness**, <!--mdeval specLeaders-->`micromark`, `remark-rehype`, `comrak`, `markdown-rs`, and `cmark-gfm`<!--/mdeval--> are effectively exact. To *visually* reproduce GitHub, any of them still needs a post-processing layer (highlighter, link/image rewriting, and, for most of them, alert and emoji plugins), which is exactly what `marked-github` demonstrates.
 
 ### Landscape notes
 

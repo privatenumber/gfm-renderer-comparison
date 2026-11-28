@@ -3,7 +3,8 @@ import showdown from 'showdown';
 import { defineRenderer } from '../define-renderer.ts';
 
 // showdown's own "github" flavor is its closest preset. The overrides undo the
-// flavor's settings that GitHub's HTML does not match.
+// settings, from the flavor or from showdown's defaults, that GitHub's HTML
+// does not match.
 const converter = new showdown.Converter();
 converter.setFlavor('github');
 

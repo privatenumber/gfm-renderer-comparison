@@ -16,7 +16,7 @@
 | markdown-rs | `allow_dangerous_html: true` | `Options::gfm()` escapes raw HTML. The adapter's comment said it passed raw HTML through. Spec structural matches went from 582 to 649 of 672. |
 | md4w | `PERMISSIVE_EMAIL_AUTO_LINKS` | The GFM autolink extension links email addresses. |
 | comrak | `alerts`, `shortcodes`, `tasklist_classes`, `gfm_quirks` | GitHub renders alerts and emoji, adds task-list classes, and runs cmark-gfm, whose quirks `gfm_quirks` copies. `tasklist_classes` lowers spec examples 279 and 280 from 1.000 to 0.884. |
-| showdown | `noHeaderId`, `tablesHeaderId: false`, `ellipsis: false`, `encodeEmails: false`, `simpleLineBreaks: false` | Its `github` flavor adds heading and table-header ids, smart ellipses, and `<br>` for soft breaks, which GitHub's HTML does not have or this project's rule excludes. |
+| showdown | `noHeaderId`, `tablesHeaderId: false`, `ellipsis: false`, `encodeEmails: false`, `simpleLineBreaks: false` | Its `github` flavor adds table-header ids and `<br>` for soft breaks. showdown's defaults add heading ids, smart ellipses, and entity-encoded email links. GitHub's HTML has none of these, and this project's rule excludes `<br>` for soft breaks. |
 | pulldown-cmark | no `ENABLE_HEADING_ATTRIBUTES` | GitHub renders `# a {#id}` braces literally. |
 | hoedown | `HOEDOWN_EXT_SPACE_HEADERS` | CommonMark and GFM require a space after `#`. |
 
@@ -26,7 +26,9 @@ Two corpus cases were added so that these settings show up in scores: `commonmar
 
 - **Math** (comrak `math_dollars`, pulldown-cmark `ENABLE_MATH`, md4w `LATEX_MATH_SPANS`, markdown-rs math): each one lowers the API score. GitHub keeps the raw `$...$` text inside `<math-renderer>`, so plain text matches better than an engine's math markup. comrak `github/math-block` went from 0.737 to 0.476.
 - **`<pre lang>` output** (comrak `github_pre_lang`, cmark-gfm `githubPreLang`): no API change, and 6 fewer spec structural matches each. GitHub writes `<div class="highlight">`, not `<pre lang>`.
-- **hoedown without `NO_INTRA_EMPHASIS`:** hoedown cannot treat `*` and `_` separately, so about 20 spec examples got worse.
+- **hoedown without `NO_INTRA_EMPHASIS`:** kept on, although removing it raises both means. GitHub emphasizes intraword `*` (`foo*bar*baz`) but not intraword `_` (`foo_bar_baz`), and hoedown's flag controls both together.
+  - **Corpus effect of removing it:** spec mean 0.8210 to 0.8248 (about 26 examples better, 16 worse, 1 fewer structural match), and API mean 0.7931 to 0.7937. `commonmark/intraword-emphasis` rose from 0.45 to 0.82, because it has two intraword `*` and one intraword `_`. `github/math-block` fell from 0.74 to 0.43.
+  - **Why it stays on:** without it, `my_config_value` renders as `my<em>config</em>value`. In 262 READMEs under `node_modules`, with code removed, intraword `_` appeared 48 times in 3 files, and intraword `*` 0 times. Getting `snake_case` names right matters more for real documents than the corpus's 2-to-1 mix suggests.
 - **evilstreak `markdown` with the Maruku dialect:** tables raise the API mean by 0.052, but it returns an empty string for `edge/unicode-text`. The adapter is a no-GFM baseline.
 
 ## Behaviors that no option turns off

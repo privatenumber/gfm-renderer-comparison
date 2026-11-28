@@ -15,7 +15,7 @@ All 112 API corpus cases were rendered three ways and compared with [`compare()`
 | Rendering | How it was fetched | Cases structurally equal to `mode: gfm` | Main differences from `mode: gfm` |
 | - | - | - | - |
 | `mode: gfm` | `POST /markdown` | 112 (the reference) | none |
-| Repository file, as GitHub shows a `.md` file or README | `GET /repos/{owner}/{repo}/contents/{path}` with `Accept: application/vnd.github.html`, for the corpus files on a pushed branch | 70, after removing the `<article>` wrapper and `dir="auto"` | Soft breaks stay soft (5 cases). `@mentions` are not linked. All other differences are interface markup: `<div class="markdown-heading">` around headings with an anchor link, copy-button `<div>`s around code blocks, and no `role="table"` or `notranslate` classes. |
+| Repository file, as GitHub shows a `.md` file or README | `GET /repos/{owner}/{repo}/contents/{path}` with `Accept: application/vnd.github.html`, for the corpus files on a pushed branch | 70, after removing the `<article>` wrapper and `dir="auto"` | Soft breaks stay soft (5 cases). `@mentions` are not linked. The other differences are interface markup and per-render hashes (footnote ids, math `data-run-id`, camo image URLs): `<div class="markdown-heading">` around headings with an anchor link, copy-button `<div>`s around code blocks, and no `role="table"` or `notranslate` classes. |
 | `mode: markdown` (the API default) | `POST /markdown` | 63 | No task lists, alerts, or math. Heading wrappers like the file rendering. |
 
 The [API documentation](https://docs.github.com/en/rest/markdown/markdown) does not describe what each mode renders. It says only that `/markdown/raw` renders "in plain format like a README.md file", which the file rendering above contradicts: repository files do render tables, task lists, and alerts.
@@ -32,7 +32,7 @@ So the parse in `mode: gfm` matches the repository-file parse for every GFM cons
 
 GitHub's comment behavior and the GFM spec disagree on soft breaks, and the renderers can be configured for only one of them:
 
-- **Repository files and the GFM spec keep soft breaks.** The GFM spec table would lose about 56 to 66 structural matches per renderer with hard breaks on. This was measured for comrak, cmark-gfm, markdown-it, marked, md4w, and hoedown.
+- **Repository files and the GFM spec keep soft breaks.** With hard breaks on, the GFM spec table would lose 66 structural matches each for comrak, cmark-gfm, markdown-it, and marked, 58 for md4w, and 50 for hoedown.
 - **The API set would gain little, and the gain is the same for every renderer.** Hard breaks raise each of those renderers' API mean similarity by about 0.0014, and their structural matches by 5. The ranking does not change.
 
 showdown's `github` flavor turned on `simpleLineBreaks`, which made it the only renderer with hard breaks. It gained 4 API structural matches that the other renderers could not get under the same rule, so its adapter turns the option off.
