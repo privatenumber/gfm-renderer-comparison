@@ -1,0 +1,204 @@
+{
+	"environment": {
+		"node": "26.13.0",
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M2 Max"
+	},
+	"corpus": {
+		"cases": 114,
+		"bytes": 6699
+	},
+	"renderers": [
+		{
+			"name": "pulldown-cmark",
+			"version": "0.13.4",
+			"calls": 13134,
+			"avgNs": 53519,
+			"p50Ns": 52750,
+			"p99Ns": 64334,
+			"minNs": 51917,
+			"maxNs": 150791
+		},
+		{
+			"name": "hoedown",
+			"version": "0.4.1",
+			"calls": 12597,
+			"avgNs": 55738,
+			"p50Ns": 54666,
+			"p99Ns": 65167,
+			"minNs": 52917,
+			"maxNs": 180000
+		},
+		{
+			"name": "md4w",
+			"version": "0.2.7",
+			"calls": 10533,
+			"avgNs": 66438,
+			"p50Ns": 64459,
+			"p99Ns": 84125,
+			"minNs": 61917,
+			"maxNs": 1490166
+		},
+		{
+			"name": "md4x",
+			"version": "0.0.30",
+			"calls": 9421,
+			"avgNs": 74544,
+			"p50Ns": 73292,
+			"p99Ns": 89667,
+			"minNs": 70250,
+			"maxNs": 190584
+		},
+		{
+			"name": "nano-markdown",
+			"version": "1.2.2",
+			"calls": 5023,
+			"avgNs": 139773,
+			"p50Ns": 137333,
+			"p99Ns": 209959,
+			"minNs": 130125,
+			"maxNs": 299000
+		},
+		{
+			"name": "comrak",
+			"version": "0.52.0",
+			"calls": 3643,
+			"avgNs": 192675,
+			"p50Ns": 190083,
+			"p99Ns": 223000,
+			"minNs": 184500,
+			"maxNs": 1033500
+		},
+		{
+			"name": "cmark-gfm",
+			"version": "0.9.0",
+			"calls": 3588,
+			"avgNs": 195842,
+			"p50Ns": 193000,
+			"p99Ns": 231542,
+			"minNs": 186083,
+			"maxNs": 302875
+		},
+		{
+			"name": "commonmark",
+			"version": "0.31.2",
+			"calls": 2936,
+			"avgNs": 238537,
+			"p50Ns": 224375,
+			"p99Ns": 447625,
+			"minNs": 212833,
+			"maxNs": 978666
+		},
+		{
+			"name": "snarkdown",
+			"version": "2.0.0",
+			"calls": 2506,
+			"avgNs": 278600,
+			"p50Ns": 262167,
+			"p99Ns": 571833,
+			"minNs": 247167,
+			"maxNs": 2615625
+		},
+		{
+			"name": "markdown-it",
+			"version": "14.2.0",
+			"calls": 1662,
+			"avgNs": 420491,
+			"p50Ns": 403250,
+			"p99Ns": 685584,
+			"minNs": 390083,
+			"maxNs": 1287125
+		},
+		{
+			"name": "marked",
+			"version": "18.0.4",
+			"calls": 1558,
+			"avgNs": 450133,
+			"p50Ns": 441459,
+			"p99Ns": 605792,
+			"minNs": 429083,
+			"maxNs": 898083
+		},
+		{
+			"name": "micro-down",
+			"version": "1.6.2",
+			"calls": 1429,
+			"avgNs": 490896,
+			"p50Ns": 481584,
+			"p99Ns": 611958,
+			"minNs": 473875,
+			"maxNs": 875709
+		},
+		{
+			"name": "markdown",
+			"version": "0.5.0",
+			"calls": 845,
+			"avgNs": 828270,
+			"p50Ns": 818417,
+			"p99Ns": 1024750,
+			"minNs": 766000,
+			"maxNs": 1160833
+		},
+		{
+			"name": "marked-github",
+			"version": "18.0.4",
+			"calls": 589,
+			"avgNs": 1173829,
+			"p50Ns": 1103542,
+			"p99Ns": 1738667,
+			"minNs": 1035875,
+			"maxNs": 2516791
+		},
+		{
+			"name": "markdown-rs",
+			"version": "1.0.0",
+			"calls": 581,
+			"avgNs": 1204110,
+			"p50Ns": 1187250,
+			"p99Ns": 1379583,
+			"minNs": 1172625,
+			"maxNs": 1462208
+		},
+		{
+			"name": "simple-markdown",
+			"version": "2.2.3",
+			"calls": 558,
+			"avgNs": 1245496,
+			"p50Ns": 1213167,
+			"p99Ns": 1585583,
+			"minNs": 1141125,
+			"maxNs": 2221958
+		},
+		{
+			"name": "showdown",
+			"version": "2.1.0",
+			"calls": 312,
+			"avgNs": 2227151,
+			"p50Ns": 2205958,
+			"p99Ns": 2514459,
+			"minNs": 2116417,
+			"maxNs": 2655958
+		},
+		{
+			"name": "micromark",
+			"version": "4.0.2",
+			"calls": 131,
+			"avgNs": 5133167,
+			"p50Ns": 5091208,
+			"p99Ns": 6160875,
+			"minNs": 4526334,
+			"maxNs": 7078542
+		},
+		{
+			"name": "remark-rehype",
+			"version": "4.0.1",
+			"calls": 99,
+			"avgNs": 6756871,
+			"p50Ns": 6670500,
+			"p99Ns": 8407292,
+			"minNs": 6013792,
+			"maxNs": 9090209
+		}
+	]
+}

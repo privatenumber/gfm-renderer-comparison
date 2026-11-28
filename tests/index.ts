@@ -14,5 +14,6 @@ setProcessTimeout(5 * 60 * 1000);
 describe('gfm-renderer-comparison', () => {
 	import('./specs/compare.ts');
 	import('./specs/corpus.ts');
+	import('./specs/github-api-cache.ts');
 	import('./specs/renderers.ts');
 });
