@@ -88,10 +88,9 @@ for (const caseItem of cases) {
 		continue;
 	}
 
-	// Drop the case's hash until its new .html is in place. Both files are
-	// replaced atomically, and the hash is recorded only after the .html, so an
-	// interrupted run never pairs a hash with a partial or mismatched response.
-	delete hashes[caseItem.id];
+	// Both files are replaced atomically, and the hash is recorded only after
+	// the .html, so an interrupted run never pairs a hash with a partial or
+	// mismatched response.
 	await fs.mkdir(categoryDirectory, { recursive: true });
 	const html = await renderViaGitHub(caseItem.markdown, token);
 	await writeFileAtomic(outputPath, html);
