@@ -13,12 +13,22 @@ Evaluated at md4x 0.0.30 (published Sun Sep 13 2026) on Sat Nov 28 2026, with No
 
 ## Why md4w's results do not carry over
 
-md4w (0.2.7) vendors md4c unmodified at [`481fbfb`](https://github.com/mity/md4c/commit/481fbfbdf72daab2912380d62bb5f2187d438408) and writes HTML with its own Zig renderer ([build.zig at 1ae005b](https://github.com/ije/md4w/blob/1ae005b08cfe9286ba22752b52ea244d91101f3a/build.zig#L16)). md4x forked from the same md4c commit ([upstream-sync.md at v0.0.30](https://github.com/unjs/md4x/blob/v0.0.30/.agents/upstream-sync.md?plain=1#L18)), then rewrote the parser and renderers in Zig and patched them. The differences on the corpus come from those changes:
+md4w (0.2.7) vendors md4c unmodified at [`481fbfb`](https://github.com/mity/md4c/commit/481fbfbdf72daab2912380d62bb5f2187d438408) and writes HTML with its own Zig renderer ([build.zig at 1ae005b](https://github.com/ije/md4w/blob/1ae005b08cfe9286ba22752b52ea244d91101f3a/build.zig#L16)). md4x forked from the same md4c commit ([upstream-sync.md at v0.0.30](https://github.com/unjs/md4x/blob/v0.0.30/.agents/upstream-sync.md?plain=1#L18)), then rewrote the parser and renderers in Zig and patched them.
+
+On the 112-case API corpus, md4x's mean similarity is 0.023 higher than md4w's (0.857 against 0.834). The two scores differ on 19 cases, measured per case with `compare()` on Sat Nov 28 2026. Each item below gives that source's share of the 0.023 gap:
+
+- **md4w's heading anchors, +0.019 for md4x (6 cases):** md4w's renderer adds an `<a class="anchor">` to every heading, and it has no option to turn that off. This is most of md4x's lead.
+- **Alerts and footnotes, +0.010 for md4x (7 cases):** md4w does not support them. md4x does, in a shape that differs from GitHub's but still scores closer.
+- **The md4w adapter's flags, +0.002 for md4x (1 case, `gfm/autolink-email`):** [`adapters/md4w.ts`](../../lib/renderers/adapters/md4w.ts) does not set `PERMISSIVE_EMAIL_AUTO_LINKS`, so md4w does not link email addresses. md4x always does.
+- **Math, −0.003 for md4x (2 cases):** md4x writes `<x-equation>`, which scores lower than md4w's plain text.
+- **Parser changes in md4x, −0.004 for md4x (the first 2 rows of the table below), and 1 untraced case, −0.001** (`gfm/autolink-trailing-punctuation`).
+
+The traced parser and renderer differences. The third row does not change the score, because each renderer differs from GitHub on one link of the three:
 
 | Corpus case | GitHub | md4w 0.2.7 | md4x 0.0.30 | Cause |
 | - | - | - | - | - |
 | `edge/list-item-only-reference-definition` | empty item, then a code block | matches GitHub | the link inside the item | md4x regression in 0.0.30; 0.0.29 matches GitHub (both versions run locally). Commit `55c324b` added [`md_top_block_is_empty_li`](https://github.com/unjs/md4x/blob/v0.0.30/src/parser/blocks.zig#L1302), which no longer recognizes the empty item after its reference definition is removed. |
-| `gfm/table-escaped-pipe-in-code-and-link` | `x\|y` code span becomes `x|y` | keeps `x\|y` | matches GitHub | md4x commit `c1d6c52` (v0.0.28) unescapes `\|` in table-cell code spans ([inlines.zig at v0.0.30](https://github.com/unjs/md4x/blob/v0.0.30/src/parser/inlines.zig#L2593)). |
+| `gfm/table-escaped-pipe-in-code-and-link` | drops the backslash in the code span | keeps the backslash | matches GitHub | md4x commit `c1d6c52` (v0.0.28) unescapes `\|` in table-cell code spans ([inlines.zig at v0.0.30](https://github.com/unjs/md4x/blob/v0.0.30/src/parser/inlines.zig#L2593)). |
 | `edge/entity-in-link-destination` | `a#b`, `caf%C3%A9.pdf`, `a?q=&` | `a#b`, `café.pdf`, `a?q=&` | `a#b`, `caf%C3%A9.pdf`, `a?q=&amp;` | md4w's renderer writes entity text in `href` unescaped ([md4w.zig at 1ae005b](https://github.com/ije/md4w/blob/1ae005b08cfe9286ba22752b52ea244d91101f3a/src/md4w.zig#L122-L133)), so `&amp;` reaches the attribute and decodes to `&`. md4x escapes it, like commonmark.js. |
 
 The md4x regression on the first row moves md4x toward the CommonMark reading. commonmark.js and markdown-it give the same output, and upstream md4c changed to it in [`205b7f7`](https://github.com/mity/md4c/commit/205b7f758a096dd5492bb37a15af6d4229be626f). See [corpus.md](../gfm-renderer-comparison/corpus.md#github-is-the-target-even-where-it-differs-from-the-spec).
