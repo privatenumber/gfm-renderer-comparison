@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import { setTimeout } from 'node:timers/promises';
 
 import { loadCases } from '../lib/corpus.ts';
+import { hashMarkdown, readGithubApiHashes, writeGithubApiHashes } from '../lib/github-api-hashes.ts';
 
 /**
  * Fetches GitHub's rendering of every fixture case via the REST Markdown API
@@ -11,7 +12,9 @@ import { loadCases } from '../lib/corpus.ts';
  * sanitization, as GitHub renders a comment: soft breaks become `<br>` and
  * @mentions are linked. See notes/gfm-renderer-comparison/ground-truth.md.
  *
- * Re-run with FORCE=1 to refetch already-cached cases.
+ * A case is fetched when its `.html` is missing or its markdown changed since
+ * the last fetch (tracked in corpus/github-api-hashes.json). Re-run with
+ * FORCE=1 to refetch every case.
  */
 
 const renderViaGitHub = async (
@@ -63,6 +66,12 @@ if (!token) {
 
 const cases = await loadCases();
 
+// Keep hashes only for cases that still exist.
+const caseIds = new Set(cases.map(caseItem => caseItem.id));
+const hashes = Object.fromEntries(
+	Object.entries(await readGithubApiHashes()).filter(([id]) => caseIds.has(id)),
+);
+
 let fetched = 0;
 let skipped = 0;
 
@@ -71,7 +80,8 @@ let skipped = 0;
 for (const caseItem of cases) {
 	const categoryDirectory = new URL(`../corpus/${caseItem.category}/`, import.meta.url);
 	const outputPath = new URL(`${caseItem.id}.html`, categoryDirectory);
-	const cached = await fs.access(outputPath).then(() => true, () => false);
+	const hash = hashMarkdown(caseItem.markdown);
+	const cached = hashes[caseItem.id] === hash && await fs.access(outputPath).then(() => true, () => false);
 	if (cached && !process.env.FORCE) {
 		skipped += 1;
 		continue;
@@ -80,10 +90,17 @@ for (const caseItem of cases) {
 	await fs.mkdir(categoryDirectory, { recursive: true });
 	const html = await renderViaGitHub(caseItem.markdown, token);
 	await fs.writeFile(outputPath, html);
+	// Record the hash only after its .html is written, so an interrupted run
+	// refetches the case instead of trusting a partial write.
+	hashes[caseItem.id] = hash;
+	await writeGithubApiHashes(hashes);
 	fetched += 1;
 	process.stdout.write(`\rFetched ${fetched} / ${cases.length} (${caseItem.id})${' '.repeat(20)}`);
 	await setTimeout(80);
 }
+
+// Also prunes hashes of deleted cases when nothing was fetched.
+await writeGithubApiHashes(hashes);
 
 process.stdout.write('\n');
 console.log(`Done. Fetched ${fetched}, skipped ${skipped} cached. Output: corpus/<category>/`);

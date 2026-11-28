@@ -1,60 +1,73 @@
+import fs from 'node:fs/promises';
+
 import { table } from 'md-pen';
-import { bench, run, do_not_optimize } from 'mitata';
 
 import { renderers } from '../renderers/index.ts';
-import { loadCases } from '../corpus.ts';
 
-export type SpeedSummary = {
-	fastest: string;
-	fastestMs: string;
-	slowest: string;
+/** results/speed.json, written by `pnpm bench` (scripts/bench.ts). */
+export const speedResultsUrl = new URL('../../results/speed.json', import.meta.url);
+
+export type SpeedResults = {
+	environment: { node: string; platform: string; arch: string; cpu: string };
+	/** The benchmarked document: every case joined into one string. */
+	corpus: { cases: number; bytes: number };
+	/** Sorted by mean render time, fastest first. */
+	renderers: {
+		name: string;
+		version: string;
+		samples: number;
+		avgNs: number;
+		p50Ns: number;
+		p99Ns: number;
+		minNs: number;
+		maxNs: number;
+	}[];
 };
+
+/**
+ * Renderers whose means are within this ratio of each other are reported as tied.
+ * Repeated runs on one machine swap neighbors that are 2-3% apart.
+ */
+const tieRatio = 1.05;
 
 export type SpeedReport = {
 	/** Markdown table: avg render time, throughput, and relative speed per renderer. */
 	table: string;
-	/** Corpus size rendered per op, in KB (e.g. "6.3"). */
+	/** Benchmarked corpus size in KB (e.g. "6.3"). */
 	corpusKb: string;
 	/** Benchmark environment (e.g. "node 24.14.0, Apple M5 Pro"). */
 	context: string;
-	/** Fastest/slowest names + headline figure, interpolated into the verdict prose. */
-	summary: SpeedSummary;
+	summary: {
+		/** Every renderer within `tieRatio` of the fastest mean. */
+		fastest: string[];
+		/** Every renderer within `tieRatio` of the slowest mean. */
+		slowest: string[];
+	};
 };
 
 /**
- * Benchmarks each renderer on a single realistic, mixed workload: the entire
- * fixture corpus concatenated into one document (headings, lists, tables, code,
- * task lists, blockquotes, raw HTML, etc.) and returns the data the README's
- * mdeval markers inject: the results table, corpus size, environment, and the
- * fastest/slowest summary. Pure — it neither logs nor writes files.
+ * Builds the README's speed section from results/speed.json. Throws when the
+ * benchmarked renderers or versions differ from the current ones, because the
+ * figures would then describe code that no longer runs.
  */
 export const computeSpeed = async (): Promise<SpeedReport> => {
-	const corpus = (await loadCases())
-		.map(caseItem => caseItem.markdown)
-		.join('\n\n');
-	const corpusBytes = Buffer.byteLength(corpus, 'utf8');
+	const results = JSON.parse(await fs.readFile(speedResultsUrl, 'utf8')) as SpeedResults;
 
-	for (const renderer of renderers) {
-		bench(renderer.name, () => {
-			do_not_optimize(renderer.render(corpus));
-		});
+	const benchmarked = new Set(results.renderers.map(({ name, version }) => `${name}@${version}`));
+	const current = new Set(renderers.map(({ name, version }) => `${name}@${version}`));
+	const missing = [...current.difference(benchmarked)];
+	const removed = [...benchmarked.difference(current)];
+	if (missing.length > 0 || removed.length > 0) {
+		throw new Error(`results/speed.json is out of date (not benchmarked: ${missing.join(', ') || 'none'}; no longer present: ${removed.join(', ') || 'none'}). Run \`pnpm bench\`.`);
 	}
 
-	const result = await run({ format: 'quiet' });
-
-	type Row = { name: string; avgNs: number };
-	const rows: Row[] = result.benchmarks
-		.map(benchmark => ({
-			name: String(benchmark.alias),
-			avgNs: benchmark.runs[0]?.stats?.avg ?? Number.POSITIVE_INFINITY,
-		}))
-		.sort((a, b) => a.avgNs - b.avgNs);
-
-	const fastest = rows[0]?.avgNs ?? 1;
+	const rows = results.renderers;
+	const fastestNs = rows[0]!.avgNs;
+	const slowestNs = rows.at(-1)!.avgNs;
 
 	const formatMs = (ns: number) => `${(ns / 1e6).toFixed(3)} ms`;
 	const formatOps = (ns: number) => `${Math.round(1e9 / ns).toLocaleString('en-US')} ops/s`;
-	const formatRelative = (ns: number) => (ns === fastest ? '1.00× (fastest)' : `${(ns / fastest).toFixed(2)}× slower`);
+	const formatRelative = (ns: number) => (ns === fastestNs ? '1.00× (fastest)' : `${(ns / fastestNs).toFixed(2)}× slower`);
 
 	const headers = ['Rank', 'Renderer', 'Avg / render', 'Throughput', 'Relative'];
 	const tableRows = rows.map((row, index) => [
@@ -65,17 +78,14 @@ export const computeSpeed = async (): Promise<SpeedReport> => {
 		formatRelative(row.avgNs),
 	]);
 
-	// mitata's `ctx` type omits `version` (present at runtime, e.g. "24.14.0").
-	const benchContext = result.context as typeof result.context & { version: string };
-
+	const { environment } = results;
 	return {
 		table: table([headers, ...tableRows]),
-		corpusKb: (corpusBytes / 1024).toFixed(1),
-		context: `${benchContext.runtime} ${benchContext.version}, ${benchContext.cpu.name}`,
+		corpusKb: (results.corpus.bytes / 1024).toFixed(1),
+		context: `node ${environment.node}, ${environment.cpu}`,
 		summary: {
-			fastest: rows[0]?.name ?? 'n/a',
-			fastestMs: formatMs(fastest),
-			slowest: rows.at(-1)?.name ?? 'n/a',
+			fastest: rows.filter(row => row.avgNs / fastestNs <= tieRatio).map(row => row.name),
+			slowest: rows.filter(row => slowestNs / row.avgNs <= tieRatio).map(row => row.name),
 		},
 	};
 };

@@ -37,25 +37,32 @@ const parseGitHub = (url: string | undefined | null) => {
 	return match ? { owner: match[1], repo: match[2] } : null;
 };
 
-const ghApi = async (endpoint: string): Promise<unknown> => {
-	const headers: Record<string, string> = {
-		'Accept': 'application/vnd.github+json',
-		'X-GitHub-Api-Version': '2022-11-28',
-		'User-Agent': 'gfm-renderer-comparison',
-	};
-	if (token) {
-		headers.Authorization = `Bearer ${token}`;
+// Fails the whole run on any network error or non-ok status, so a rate limit or
+// outage never writes null dates. Only a 404 for a request that sets
+// `notFoundIsNull` means the data genuinely doesn't exist and returns null.
+const getJson = async (url: string, headers: Record<string, string>, notFoundIsNull = false): Promise<unknown> => {
+	const response = await fetch(url, { headers }).catch((cause: Error) => {
+		throw new Error(`GET ${url} failed: ${cause.message}`, { cause });
+	});
+	if (notFoundIsNull && response.status === 404) {
+		return null;
 	}
-	try {
-		const response = await fetch(`https://api.github.com/${endpoint}`, { headers });
-		if (!response.ok) {
-			return null; // rate-limited, repo moved, etc. — degrade gracefully
-		}
-		return await response.json();
-	} catch {
-		return null; // network error — degrade gracefully
+	if (!response.ok) {
+		const rateLimited = response.headers.get('x-ratelimit-remaining') === '0' ? ' (rate limited; set GITHUB_TOKEN or wait)' : '';
+		throw new Error(`GET ${url} failed: ${response.status} ${response.statusText}${rateLimited}: ${(await response.text()).slice(0, 200)}`);
 	}
+	return response.json();
 };
+
+const githubHeaders: Record<string, string> = {
+	'Accept': 'application/vnd.github+json',
+	'X-GitHub-Api-Version': '2022-11-28',
+	'User-Agent': 'gfm-renderer-comparison',
+	...(token && { Authorization: `Bearer ${token}` }),
+};
+
+// A 404 means the repository no longer exists, so it has no last commit.
+const ghApi = (endpoint: string) => getJson(`https://api.github.com/${endpoint}`, githubHeaders, true);
 
 // Resolve a canonical repo link + its last commit. `directory` filters commits
 // to a monorepo package's subtree (and links to it); a stale directory absent on
@@ -88,7 +95,7 @@ const resolveRepo = async (url: string | undefined | null, directory?: string) =
 };
 
 const fromNpm = async (packageName: string, version: string): Promise<RendererMeta> => {
-	const data = await (await fetch(`https://registry.npmjs.org/${packageName}`)).json() as {
+	const data = await getJson(`https://registry.npmjs.org/${packageName}`, {}) as {
 		time?: Record<string, string>;
 		repository?: string | { url?: string; directory?: string };
 	};
@@ -100,9 +107,9 @@ const fromNpm = async (packageName: string, version: string): Promise<RendererMe
 
 const fromCrates = async (packageName: string, version: string): Promise<RendererMeta> => {
 	// crates.io rejects requests without a descriptive User-Agent.
-	const data = await (await fetch(`https://crates.io/api/v1/crates/${packageName}`, {
-		headers: { 'User-Agent': 'gfm-renderer-comparison (renderer metadata)' },
-	})).json() as {
+	const data = await getJson(`https://crates.io/api/v1/crates/${packageName}`, {
+		'User-Agent': 'gfm-renderer-comparison (renderer metadata)',
+	}) as {
 		crate?: { repository?: string };
 		versions?: { num: string; created_at: string }[];
 	};
@@ -123,16 +130,12 @@ for (const renderer of renderers) {
 }
 
 // Fetch every package concurrently. Promise.all preserves Map order, so the
-// written JSON stays deterministic regardless of which request settles first.
+// written JSON stays deterministic regardless of which request settles first,
+// and any failed request rejects it before the file is written.
 const entries = await Promise.all([...packages].map(async ([key, { packageName, version, registry }]) => {
-	let entry: RendererMeta = { repo: null, releaseDate: null, lastCommitDate: null, lastCommitUrl: null };
-	try {
-		entry = registry === 'crates'
-			? await fromCrates(packageName, version)
-			: await fromNpm(packageName, version);
-	} catch (error) {
-		console.warn(`  ${key}: ${(error as Error).message}`);
-	}
+	const entry = registry === 'crates'
+		? await fromCrates(packageName, version)
+		: await fromNpm(packageName, version);
 	console.log(`  ${key}: ${entry.repo ? 'repo' : 'no-repo'}, released ${entry.releaseDate ?? '?'}, last commit ${entry.lastCommitDate ?? '—'}`);
 	return [key, entry] as const;
 }));
