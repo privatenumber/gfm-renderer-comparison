@@ -96,20 +96,20 @@ Two alternatives were measured on `commonmark/fenced-code-lang`, a highlighted J
 
 | Tokens inside `<pre>` | comrak | marked-github |
 | - | - | - |
-| Before: collapsed, each space its own `#␣` token | 0.147 | 0.483 |
+| Before: collapsed; whitespace between nodes became a `#␣` token, whitespace inside a text node only separated words | 0.147 | 0.483 |
 | Separate exact whitespace tokens | 0.247 | not measured |
 | Whitespace attached per text node | 0.114 | 0.432 |
 | Whitespace attached across nodes (chosen) | 0.182 | 0.463 |
 
 - Separate whitespace tokens add a matched token for every space, so partly matching code scores higher for spaces alone.
 - Attaching whitespace inside each text node made the tokens depend on where a highlighter splits nodes: GitHub's `<span>const</span> <span>x</span>` gave `#const`, `# `, `#x`, so `x` stopped matching plain `const x`.
-- Carrying whitespace across nodes removes that dependence. marked-github stays below its old 0.483 because the old score counted its spaces as separate matched tokens. Its remaining difference is real: marked-github writes `(x);` as one text node, where GitHub splits it into `(`, `x`, `)`, `;`.
+- Carrying whitespace across nodes removes that dependence. marked-github stays below its old 0.483 because the old score counted the spaces between its highlight spans as separate matched tokens. Its remaining difference is real: marked-github writes `(x);` as one text node, where GitHub splits it into `(`, `x`, `)`, `;`.
 
 Across the corpus, this round (carrying whitespace across nodes, and the ASCII-only trim above) raised API means by at most 0.002 (comrak 0.890 to 0.891, remark-rehype 0.866 to 0.867) and changed no structural count. On the spec set it changed only marked-github's mean (0.981 to 0.982).
 
 Only the final newline is normalized, because browsers do not render it. Heights of `<pre>` elements in headless Chrome, 16px monospace font (19px per line): `a` 19, `a\n` 19, `a\n\n` 38, `a\n\n\n` 57, empty 0, `\n` 19. The line count is the number of `\n`, plus one when non-empty content does not end with `\n`. Ending non-empty content with `\n` keeps that count, so `a` matches `a\n`, and an empty block does not match `\n`. Without this rule, pulldown-cmark, which writes `bar</code>` where the reference writes `bar\n</code>`, lost 36 spec structural matches for a difference that does not render.
 
-Effect: 31 spec structural matches were lost across 7 renderers: marked-github 5, marked 6, showdown 6, hoedown 5, markdown 2, simple-markdown 6, and nano-markdown 1. All of them are visible differences except example #82 for showdown, hoedown, and markdown.
+Effect: 31 spec structural matches were lost across 7 renderers: marked-github 5, marked 6, showdown 6, hoedown 5, markdown 2, simple-markdown 6, and nano-markdown 1. All of them are visible differences except example #82 for showdown, hoedown, and markdown, and example #118 for marked and marked-github (see Known limits).
 
 **Known limits:** two kinds of `<pre>` whitespace do not render but still count. The normalization is not extended to them, because each affects one example.
 
