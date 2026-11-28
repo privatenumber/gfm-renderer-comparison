@@ -6,7 +6,7 @@ Each corpus case is a Markdown file, `corpus/<category>/<id>.md`, with GitHub's 
 
 The API accuracy table measures agreement with GitHub, not spec conformance. Some cases record GitHub output that CommonMark or other reference parsers disagree with. A renderer that follows the spec loses points on those cases. That is intended: the question this table answers is "does it render like GitHub". The GFM spec table answers the conformance question.
 
-Known cases where GitHub's output follows a cmark-gfm behavior that other references reject, observed with the GitHub `/markdown` API (`mode: gfm`) on Sat Nov 28 2026:
+Known cases where GitHub's output differs from the spec reading or from other reference parsers, observed with the GitHub `/markdown` API (`mode: gfm`) on Sat Nov 28 2026:
 
 | Case | GitHub | Other references |
 | - | - | - |
