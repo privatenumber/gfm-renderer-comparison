@@ -3,9 +3,10 @@ import fs from 'node:fs/promises';
 import type { Renderer } from './define-renderer.ts';
 
 /**
- * Discovers every renderer adapter in `adapters/` and collects the ones that are
- * available. Each adapter default-exports a `Renderer` (via `defineRenderer`) or
- * `null` when an optional engine (e.g. cmark-gfm, hoedown) isn't installed/built.
+ * Discovers and loads every renderer adapter in `adapters/`. Each adapter
+ * default-exports a `Renderer` (via `defineRenderer`) and throws when its engine
+ * can't load (e.g. a native addon that `pnpm build:native` hasn't built), so a
+ * missing renderer fails loudly instead of shrinking the comparison.
  *
  * An adapter is either a single file (`adapters/marked.ts`) or a directory with
  * an `index.ts` (`adapters/hoedown/` — which also holds its native interop).
@@ -37,15 +38,11 @@ const specifiers = entries
 // Adapters are independent and several run async setup at import time (wasm
 // init, dynamic native require), so load them concurrently rather than serially
 // awaiting each. Promise.all preserves order, keeping the list alphabetical.
-const modules = await Promise.all(
+export const renderers = await Promise.all(
 	specifiers.map(async (specifier) => {
-		const module = await import(specifier.href) as { default: Renderer | null };
+		const module = await import(specifier.href) as { default: Renderer };
 		return module.default;
 	}),
-);
-
-export const renderers = modules.filter(
-	(renderer): renderer is Renderer => renderer !== null,
 );
 
 export type { Renderer } from './define-renderer.ts';

@@ -15,15 +15,14 @@ describe('renderers', () => {
 					// Every renderer must return a string for every fixture without throwing.
 					expect(typeof output).toBe('string');
 
-					// Some renderers are non-deterministic for some inputs — e.g. showdown
-					// obfuscates email addresses with randomized entity encoding on every
-					// render. Only regression-snapshot when output is stable across renders.
-					const isDeterministic = renderer.render(caseItem.markdown) === output;
-					if (isDeterministic) {
-						// Update with MANTEN_UPDATE_SNAPSHOTS=1 when a renderer version
-						// legitimately changes its output.
-						expectSnapshot(output, `${renderer.name}:${caseItem.id}`);
-					}
+					// Snapshots and accuracy scores assume stable output. A renderer
+					// that randomizes output (e.g. showdown's email obfuscation, which
+					// its adapter turns off) must be configured to stop.
+					expect(renderer.render(caseItem.markdown)).toBe(output);
+
+					// Update with MANTEN_UPDATE_SNAPSHOTS=1 when a renderer version
+					// legitimately changes its output.
+					expectSnapshot(output, `${renderer.name}:${caseItem.id}`);
 				});
 			}
 		});

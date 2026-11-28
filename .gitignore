@@ -1,8 +1,8 @@
 node_modules
 .DS_Store
 
-# Compiled native addons (e.g. hoedown's binding.node, built by pnpm build:hoedown)
+# Compiled native addons (binding.node, built by pnpm build:native)
 *.node
 
-# Rust build output for crate-bound addons (pnpm build:pulldown, build:comrak)
+# Rust build output for crate-bound addons
 lib/renderers/adapters/*/target

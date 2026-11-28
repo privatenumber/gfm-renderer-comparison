@@ -5,10 +5,10 @@
 - **Node.js 24+** — the source is TypeScript run directly via Node's native type stripping, so there's no build step for the project itself.
 - **pnpm**
 
-Optional, and only needed to build the compiled-engine renderers (see below):
+- **A C compiler** (`cc`, or set `CC`; Xcode Command Line Tools on macOS): for `hoedown` and `cmark-gfm`.
+- **Rust** (`cargo`): for `pulldown-cmark`, `comrak`, and `markdown-rs`.
 
-- **A C compiler** (clang / Xcode Command Line Tools on macOS) — for `hoedown` and `cmark-gfm`.
-- **Rust** (`cargo`) — for `pulldown-cmark`, `comrak`, and `markdown-rs`.
+The native renderers build on macOS and Linux.
 
 ## Setup
 
@@ -16,21 +16,21 @@ Optional, and only needed to build the compiled-engine renderers (see below):
 pnpm install
 ```
 
-`cmark-gfm` is an optional dependency; it compiles from vendored C on install (via node-gyp) when a C compiler is available, and is skipped otherwise.
+`cmark-gfm` compiles from vendored C during install (via node-gyp). It is an optional dependency so that `pnpm install` still succeeds without a C compiler, but the comparison needs it: loading the renderers throws until you install a compiler and run `pnpm rebuild cmark-gfm`.
 
-## Optional native engines
+## Native engines
 
-Five renderers bind to compiled engines and are **opt-in**. Each is skipped at runtime if its addon isn't built, so the comparison still runs without them — but for the full set, build the ones you want:
+Five renderers bind to compiled engines. Every renderer is required: if one fails to load, loading the renderer list throws an error that names it and the fix, instead of dropping it from the comparison.
 
-| Renderer | Engine | Toolchain | Build |
+| Renderer | Engine | Toolchain | Built by |
 | - | - | - | - |
-| `pulldown-cmark` | Rust crate | Rust | `pnpm build:pulldown` |
-| `comrak` | Rust crate | Rust | `pnpm build:comrak` |
-| `markdown-rs` | Rust crate (`markdown`) | Rust | `pnpm build:markdown-rs` |
-| `hoedown` | C (bundled) | C compiler | `pnpm build:hoedown` |
-| `cmark-gfm` | C (vendored) | C compiler | built during `pnpm install` |
+| `pulldown-cmark` | Rust crate | Rust | `pnpm build:native` |
+| `comrak` | Rust crate | Rust | `pnpm build:native` |
+| `markdown-rs` | Rust crate (`markdown`) | Rust | `pnpm build:native` |
+| `hoedown` | C (from the npm package) | C compiler | `pnpm build:native` |
+| `cmark-gfm` | C (vendored) | C compiler | `pnpm install` |
 
-Each `build:*` compiles a small N-API addon to a gitignored `binding.node` beside its adapter.
+`pnpm build:native` compiles a small N-API addon to a gitignored `binding.node` beside each adapter's `index.ts`. `pnpm test`, `report`, `diffs`, `render`, and `fetch:meta` run it first, so the addons always match their sources. Cargo rebuilds only what changed, so a run with no changes takes under a second.
 
 ## Workflow
 
@@ -46,6 +46,7 @@ Each `build:*` compiles a small N-API addon to a gitignored `binding.node` besid
 Drop an adapter into `lib/renderers/adapters/` — the loader discovers it automatically. Configure the engine as close to GitHub as its options allow: all GFM extensions on, raw HTML passed through, soft line breaks (no `<br>`), no smart punctuation.
 
 - **Pure-JS / npm package:** a single file `<name>.ts` that default-exports `defineRenderer({ name, render })`.
-- **Compiled engine (Rust crate or C):** a directory `<name>/` whose `index.ts` guards on `existsSync('binding.node')` and exports `null` when unbuilt (see `comrak/` or `hoedown/`), plus a `build.ts`. For Rust crates, pass `registry: 'crates'` and an explicit `version` to `defineRenderer`.
+- **Rust crate:** a directory `<name>/` with a `Cargo.toml` (a `cdylib` crate), its `Cargo.lock`, a `src/lib.rs` that exports `render` through napi-rs, and an `index.ts` that default-exports `loadNativeAddon({ adapterUrl: import.meta.url, name, crate })` (see `comrak/`). `crate` is the crates.io package whose `Cargo.lock` version the reports show. `pnpm build:native` builds every adapter directory that has a `Cargo.toml`. It passes `--locked`, so the build fails when `Cargo.lock` is missing or out of date: in the adapter directory, run `cargo generate-lockfile` for a new crate, or `cargo update -p <crate>` after changing a dependency version in `Cargo.toml`.
+- **C engine:** a directory `<name>/` whose `index.ts` calls `loadNativeAddon` without `crate`, plus a compile step in `scripts/build-native.ts` (see `hoedown/`).
 
 After adding one, run `MANTEN_UPDATE_SNAPSHOTS=1 pnpm test` (record snapshots), then `pnpm fetch:meta` (fetches its repository, release, and last-commit dates for the README; needs a GitHub token), `pnpm report`, and `pnpm diffs` to refresh the generated artifacts.

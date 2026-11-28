@@ -7,7 +7,7 @@
  * NAN v2, so there is nothing to version-bump. hoedown's actual C engine
  * (the src/hoedown C sources) is plain C99 and compiles fine, so this replaces
  * the broken glue with a tiny, ABI-stable N-API wrapper exposing a single
- * `render(markdown) -> html`. Built by the co-located build.ts (`pnpm build:hoedown`).
+ * `render(markdown) -> html`. Built by `pnpm build:native`.
  *
  * SCOPE / LIMITATION: this is purpose-built for the renderer comparison, NOT a
  * drop-in replacement for node-hoedown. It hard-codes one GFM-leaning extension
