@@ -778,18 +778,6 @@ diff --git expected/raw-html-comment.html md4w/raw-html-comment.html
  <p>
    After comment.
  </p>
-diff --git expected/autolink-email.html md4w/autolink-email.html
---- expected/autolink-email.html
-+++ md4w/autolink-email.html
-@@ -1,7 +1,3 @@
- <p>
--  Email me at
--  <a href="mailto:someone@example.com">
--    someone@example.com
--  </a>
--  please.
-+  Email me at someone@example.com please.
- </p>
 diff --git expected/autolink-in-parentheses.html md4w/autolink-in-parentheses.html
 --- expected/autolink-in-parentheses.html
 +++ md4w/autolink-in-parentheses.html

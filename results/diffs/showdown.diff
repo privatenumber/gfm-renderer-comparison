@@ -2,8 +2,7 @@ diff --git expected/comment-after-heading.html showdown/comment-after-heading.ht
 --- expected/comment-after-heading.html
 +++ showdown/comment-after-heading.html
 @@ -1,3 +1,4 @@
--<h1>
-+<h1 id="heading-text----trailing-comment---">
+ <h1>
    Heading text
 +  <!--trailing comment-->
  </h1>
@@ -40,10 +39,10 @@ diff --git expected/comment-backticks-in-table.html showdown/comment-backticks-i
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="code">
++      <th>
 +        Code
 +      </th>
-+      <th id="note">
++      <th>
 +        Note
 +      </th>
 +    </tr>
@@ -170,10 +169,10 @@ diff --git expected/comment-in-table-cell.html showdown/comment-in-table-cell.ht
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="col_a">
++      <th>
 +        Col A
 +      </th>
-+      <th id="col_b">
++      <th>
 +        Col B
 +      </th>
 +    </tr>
@@ -215,7 +214,7 @@ diff --git expected/comment-only.html showdown/comment-only.html
 diff --git expected/comment-pipe-in-table.html showdown/comment-pipe-in-table.html
 --- expected/comment-pipe-in-table.html
 +++ showdown/comment-pipe-in-table.html
-@@ -1,24 +1,9 @@
+@@ -1,24 +1,5 @@
 -<markdown-accessiblity-table>
 -  <table role="table">
 -    <thead>
@@ -241,11 +240,7 @@ diff --git expected/comment-pipe-in-table.html showdown/comment-pipe-in-table.ht
 -  </table>
 -</markdown-accessiblity-table>
 +<p>
-+  | A | B |
-+  <br />
-+  | - | - |
-+  <br />
-+  |
++  | A | B | | - | - | |
 +  <!--a | b-->
 +  | c |
 +</p>
@@ -261,34 +256,18 @@ diff --git expected/comment-with-raw-html.html showdown/comment-with-raw-html.ht
 @@ -1 +1 @@
 -
 +<!--<div class="x">raw tags</div> and <script>alert(1)</script> inside-->
-diff --git expected/atx-headings.html showdown/atx-headings.html
---- expected/atx-headings.html
-+++ showdown/atx-headings.html
-@@ -1,18 +1,18 @@
--<h1>
-+<h1 id="heading-1">
-   Heading 1
- </h1>
--<h2>
-+<h2 id="heading-2">
-   Heading 2
- </h2>
--<h3>
-+<h3 id="heading-3">
-   Heading 3
- </h3>
--<h4>
-+<h4 id="heading-4">
-   Heading 4
- </h4>
--<h5>
-+<h5 id="heading-5">
-   Heading 5
- </h5>
--<h6>
-+<h6 id="heading-6">
-   Heading 6
- </h6>
+diff --git expected/blockquote.html showdown/blockquote.html
+--- expected/blockquote.html
++++ showdown/blockquote.html
+@@ -1,7 +1,5 @@
+ <blockquote>
+   <p>
+-    A blockquote
+-    <br />
+-    spanning two lines.
++    A blockquote spanning two lines.
+   </p>
+ </blockquote>
 diff --git expected/code-span.html showdown/code-span.html
 --- expected/code-span.html
 +++ showdown/code-span.html
@@ -385,12 +364,12 @@ diff --git expected/fenced-code.html showdown/fenced-code.html
 diff --git expected/hard-break-backslash.html showdown/hard-break-backslash.html
 --- expected/hard-break-backslash.html
 +++ showdown/hard-break-backslash.html
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,3 @@
  <p>
 -  Line one with a backslash
-+  Line one with a backslash\
-   <br />
-   Line two after a hard break.
+-  <br />
+-  Line two after a hard break.
++  Line one with a backslash\ Line two after a hard break.
  </p>
 diff --git expected/html-block.html showdown/html-block.html
 --- expected/html-block.html
@@ -410,6 +389,16 @@ diff --git expected/image.html showdown/image.html
 -    <img alt="alt text" data-canonical-src="https://example.com/image.png" src="https://camo.githubusercontent.com/27bcedb12cbae144ef3b1cb45d969d3058276761f6169891e0cdb7a49d1ef7fd/68747470733a2f2f6578616d706c652e636f6d2f696d6167652e706e67" style="max-width: 100%;" title="Image Title" />
 -  </a>
 +  <img alt="alt text" src="https://example.com/image.png" title="Image Title" />
+ </p>
+diff --git expected/indented-code.html showdown/indented-code.html
+--- expected/indented-code.html
++++ showdown/indented-code.html
+@@ -1,5 +1,3 @@
+ <p>
+-  indented code block
+-  <br />
+-  second line
++  indented code block second line
  </p>
 diff --git expected/inline-link.html showdown/inline-link.html
 --- expected/inline-link.html
@@ -433,6 +422,20 @@ diff --git expected/link-with-title.html showdown/link-with-title.html
      titled link
    </a>
    here.
+diff --git expected/nested-blockquote.html showdown/nested-blockquote.html
+--- expected/nested-blockquote.html
++++ showdown/nested-blockquote.html
+@@ -4,9 +4,7 @@
+   </p>
+   <blockquote>
+     <p>
+-      Inner nested
+-      <br />
+-      quote
++      Inner nested quote
+     </p>
+   </blockquote>
+ </blockquote>
 diff --git expected/nested-list.html showdown/nested-list.html
 --- expected/nested-list.html
 +++ showdown/nested-list.html
@@ -452,6 +455,18 @@ diff --git expected/nested-list.html showdown/nested-list.html
      </ul>
    </li>
    <li>
+diff --git expected/paragraphs-softbreak.html showdown/paragraphs-softbreak.html
+--- expected/paragraphs-softbreak.html
++++ showdown/paragraphs-softbreak.html
+@@ -1,7 +1,5 @@
+ <p>
+-  First line of a paragraph
+-  <br />
+-  second line after a soft break.
++  First line of a paragraph second line after a soft break.
+ </p>
+ <p>
+   A second paragraph.
 diff --git expected/pointy-autolink.html showdown/pointy-autolink.html
 --- expected/pointy-autolink.html
 +++ showdown/pointy-autolink.html
@@ -474,18 +489,6 @@ diff --git expected/reference-link.html showdown/reference-link.html
      reference link
    </a>
    in text.
-diff --git expected/setext-headings.html showdown/setext-headings.html
---- expected/setext-headings.html
-+++ showdown/setext-headings.html
-@@ -1,6 +1,6 @@
--<h1>
-+<h1 id="heading-one">
-   Heading one
- </h1>
--<h2>
-+<h2 id="heading-two">
-   Heading two
- </h2>
 diff --git expected/ampersand-in-url.html showdown/ampersand-in-url.html
 --- expected/ampersand-in-url.html
 +++ showdown/ampersand-in-url.html
@@ -513,16 +516,6 @@ diff --git expected/backtick-in-code.html showdown/backtick-in-code.html
      triple ` inside
    </code>
    .
-diff --git expected/blockquote-with-heading.html showdown/blockquote-with-heading.html
---- expected/blockquote-with-heading.html
-+++ showdown/blockquote-with-heading.html
-@@ -1,5 +1,5 @@
- <blockquote>
--  <h1>
-+  <h1 id="heading-inside-a-quote">
-     Heading inside a quote
-   </h1>
-   <p>
 diff --git expected/code-block-with-html.html showdown/code-block-with-html.html
 --- expected/code-block-with-html.html
 +++ showdown/code-block-with-html.html
@@ -662,10 +655,10 @@ diff --git expected/html-inside-table.html showdown/html-inside-table.html
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="tag">
++      <th>
 +        Tag
 +      </th>
-+      <th id="example">
++      <th>
 +        Example
 +      </th>
 +    </tr>
@@ -729,7 +722,7 @@ diff --git expected/list-item-only-reference-definition.html showdown/list-item-
 diff --git expected/list-with-blockquote.html showdown/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ showdown/list-with-blockquote.html
-@@ -1,19 +1,17 @@
+@@ -1,19 +1,15 @@
  <ul>
    <li>
 -    <p>
@@ -747,9 +740,7 @@ diff --git expected/list-with-blockquote.html showdown/list-with-blockquote.html
 +</ul>
 +<blockquote>
 +  <p>
-+    a blockquote
-+    <br />
-+    inside the item
++    a blockquote inside the item
 +  </p>
 +</blockquote>
 +<ul>
@@ -838,7 +829,7 @@ diff --git expected/setext-vs-list.html showdown/setext-vs-list.html
 -  </li>
 -</ul>
 -<hr />
-+<h2 id="--item">
++<h2>
 +  - item
 +</h2>
 diff --git expected/autolink-in-parentheses.html showdown/autolink-in-parentheses.html
@@ -963,13 +954,13 @@ diff --git expected/table-alignment.html showdown/table-alignment.html
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="left" style="text-align:left;">
++      <th style="text-align:left;">
 +        Left
 +      </th>
-+      <th id="center" style="text-align:center;">
++      <th style="text-align:center;">
 +        Center
 +      </th>
-+      <th id="right" style="text-align:right;">
++      <th style="text-align:right;">
 +        Right
 +      </th>
 +    </tr>
@@ -1038,10 +1029,10 @@ diff --git expected/table-basic.html showdown/table-basic.html
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="fruit">
++      <th>
 +        Fruit
 +      </th>
-+      <th id="color">
++      <th>
 +        Color
 +      </th>
 +    </tr>
@@ -1068,7 +1059,7 @@ diff --git expected/table-basic.html showdown/table-basic.html
 diff --git expected/table-escaped-pipe-in-code-and-link.html showdown/table-escaped-pipe-in-code-and-link.html
 --- expected/table-escaped-pipe-in-code-and-link.html
 +++ showdown/table-escaped-pipe-in-code-and-link.html
-@@ -1,28 +1,15 @@
+@@ -1,28 +1,11 @@
 -<markdown-accessiblity-table>
 -  <table role="table">
 -    <thead>
@@ -1098,11 +1089,7 @@ diff --git expected/table-escaped-pipe-in-code-and-link.html showdown/table-esca
 -  </table>
 -</markdown-accessiblity-table>
 +<p>
-+  | a | b |
-+  <br />
-+  | - | - |
-+  <br />
-+  |
++  | a | b | | - | - | |
 +  <code>
 +    x|y
 +  </code>
@@ -1143,10 +1130,10 @@ diff --git expected/table-escaped-pipe.html showdown/table-escaped-pipe.html
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="column">
++      <th>
 +        Column
 +      </th>
-+      <th id="value">
++      <th>
 +        Value
 +      </th>
 +    </tr>
@@ -1209,10 +1196,10 @@ diff --git expected/table-inline-formatting.html showdown/table-inline-formattin
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="syntax">
++      <th>
 +        Syntax
 +      </th>
-+      <th id="renders">
++      <th>
 +        Renders
 +      </th>
 +    </tr>
@@ -1265,10 +1252,10 @@ diff --git expected/table-no-body.html showdown/table-no-body.html
 +<table>
 +  <thead>
 +    <tr>
-+      <th id="header_a">
++      <th>
 +        Header A
 +      </th>
-+      <th id="header_b">
++      <th>
 +        Header B
 +      </th>
 +    </tr>
@@ -1279,7 +1266,7 @@ diff --git expected/table-no-body.html showdown/table-no-body.html
 diff --git expected/table-ragged.html showdown/table-ragged.html
 --- expected/table-ragged.html
 +++ showdown/table-ragged.html
-@@ -1,37 +1,9 @@
+@@ -1,37 +1,3 @@
 -<markdown-accessiblity-table>
 -  <table role="table">
 -    <thead>
@@ -1318,13 +1305,7 @@ diff --git expected/table-ragged.html showdown/table-ragged.html
 -  </table>
 -</markdown-accessiblity-table>
 +<p>
-+  | A | B | C |
-+  <br />
-+  | - | - | - |
-+  <br />
-+  | only one |
-+  <br />
-+  | 1 | 2 | 3 | 4 |
++  | A | B | C | | - | - | - | | only one | | 1 | 2 | 3 | 4 |
 +</p>
 diff --git expected/tagfilter.html showdown/tagfilter.html
 --- expected/tagfilter.html
@@ -1435,7 +1416,7 @@ diff --git expected/tasklist.html showdown/tasklist.html
 diff --git expected/alert-caution.html showdown/alert-caution.html
 --- expected/alert-caution.html
 +++ showdown/alert-caution.html
-@@ -1,11 +1,7 @@
+@@ -1,11 +1,5 @@
 -<div class="markdown-alert markdown-alert-caution">
 -  <p class="markdown-alert-title">
 -    <svg aria-hidden="true" class="octicon octicon-stop mr-2" data-component="Octicon" height="16" version="1.1" viewBox="0 0 16 16" width="16">
@@ -1445,16 +1426,15 @@ diff --git expected/alert-caution.html showdown/alert-caution.html
 -  </p>
 +<blockquote>
    <p>
-+    [!CAUTION]
-+    <br />
-     Advises about risks or negative outcomes of certain actions.
+-    Advises about risks or negative outcomes of certain actions.
++    [!CAUTION] Advises about risks or negative outcomes of certain actions.
    </p>
 -</div>
 +</blockquote>
 diff --git expected/alert-important.html showdown/alert-important.html
 --- expected/alert-important.html
 +++ showdown/alert-important.html
-@@ -1,11 +1,7 @@
+@@ -1,11 +1,5 @@
 -<div class="markdown-alert markdown-alert-important">
 -  <p class="markdown-alert-title">
 -    <svg aria-hidden="true" class="octicon octicon-report mr-2" data-component="Octicon" height="16" version="1.1" viewBox="0 0 16 16" width="16">
@@ -1464,16 +1444,15 @@ diff --git expected/alert-important.html showdown/alert-important.html
 -  </p>
 +<blockquote>
    <p>
-+    [!IMPORTANT]
-+    <br />
-     Key information users need to know to achieve their goal.
+-    Key information users need to know to achieve their goal.
++    [!IMPORTANT] Key information users need to know to achieve their goal.
    </p>
 -</div>
 +</blockquote>
 diff --git expected/alert-note.html showdown/alert-note.html
 --- expected/alert-note.html
 +++ showdown/alert-note.html
-@@ -1,11 +1,7 @@
+@@ -1,11 +1,5 @@
 -<div class="markdown-alert markdown-alert-note">
 -  <p class="markdown-alert-title">
 -    <svg aria-hidden="true" class="octicon octicon-info mr-2" data-component="Octicon" height="16" version="1.1" viewBox="0 0 16 16" width="16">
@@ -1483,16 +1462,15 @@ diff --git expected/alert-note.html showdown/alert-note.html
 -  </p>
 +<blockquote>
    <p>
-+    [!NOTE]
-+    <br />
-     Useful information that users should know, even when skimming content.
+-    Useful information that users should know, even when skimming content.
++    [!NOTE] Useful information that users should know, even when skimming content.
    </p>
 -</div>
 +</blockquote>
 diff --git expected/alert-tip.html showdown/alert-tip.html
 --- expected/alert-tip.html
 +++ showdown/alert-tip.html
-@@ -1,11 +1,7 @@
+@@ -1,11 +1,5 @@
 -<div class="markdown-alert markdown-alert-tip">
 -  <p class="markdown-alert-title">
 -    <svg aria-hidden="true" class="octicon octicon-light-bulb mr-2" data-component="Octicon" height="16" version="1.1" viewBox="0 0 16 16" width="16">
@@ -1502,16 +1480,15 @@ diff --git expected/alert-tip.html showdown/alert-tip.html
 -  </p>
 +<blockquote>
    <p>
-+    [!TIP]
-+    <br />
-     Helpful advice for doing things better or more easily.
+-    Helpful advice for doing things better or more easily.
++    [!TIP] Helpful advice for doing things better or more easily.
    </p>
 -</div>
 +</blockquote>
 diff --git expected/alert-warning.html showdown/alert-warning.html
 --- expected/alert-warning.html
 +++ showdown/alert-warning.html
-@@ -1,11 +1,7 @@
+@@ -1,11 +1,5 @@
 -<div class="markdown-alert markdown-alert-warning">
 -  <p class="markdown-alert-title">
 -    <svg aria-hidden="true" class="octicon octicon-alert mr-2" data-component="Octicon" height="16" version="1.1" viewBox="0 0 16 16" width="16">
@@ -1521,16 +1498,15 @@ diff --git expected/alert-warning.html showdown/alert-warning.html
 -  </p>
 +<blockquote>
    <p>
-+    [!WARNING]
-+    <br />
-     Urgent info that needs immediate user attention to avoid problems.
+-    Urgent info that needs immediate user attention to avoid problems.
++    [!WARNING] Urgent info that needs immediate user attention to avoid problems.
    </p>
 -</div>
 +</blockquote>
 diff --git expected/footnote-multiple.html showdown/footnote-multiple.html
 --- expected/footnote-multiple.html
 +++ showdown/footnote-multiple.html
-@@ -1,42 +1,12 @@
+@@ -1,42 +1,10 @@
  <p>
 -  First reference
 -  <sup>
@@ -1575,9 +1551,7 @@ diff --git expected/footnote-multiple.html showdown/footnote-multiple.html
 -  </ol>
 -</section>
 +<p>
-+  [^a]: First footnote.
-+  <br />
-+  [^b]: Second footnote with
++  [^a]: First footnote. [^b]: Second footnote with
 +  <strong>
 +    bold
 +  </strong>
@@ -1614,28 +1588,15 @@ diff --git expected/footnote.html showdown/footnote.html
 +<p>
 +  [^1]: This is the footnote definition.
 +</p>
-diff --git expected/heading-with-anchor.html showdown/heading-with-anchor.html
---- expected/heading-with-anchor.html
-+++ showdown/heading-with-anchor.html
-@@ -1,4 +1,4 @@
--<h2>
-+<h2 id="a-heading-that-gets-an-anchor">
-   A Heading That Gets An Anchor
- </h2>
- <p>
 diff --git expected/math-block.html showdown/math-block.html
 --- expected/math-block.html
 +++ showdown/math-block.html
-@@ -1,5 +1,7 @@
+@@ -1,5 +1,3 @@
  <p>
 -  <math-renderer class="js-display-math" data-run-id="6e28c46ad94a671a4538fd18f3e83e65" style="display: block">
 -    $$ \frac{1}{n} \sum_{i=1}^{n} x_i $$
 -  </math-renderer>
-+  $$
-+  <br />
-+  \frac{1}{n} \sum_{i=1}^{n} x_i
-+  <br />
-+  $$
++  $$ \frac{1}{n} \sum_{i=1}^{n} x_i $$
  </p>
 diff --git expected/math-inline.html showdown/math-inline.html
 --- expected/math-inline.html

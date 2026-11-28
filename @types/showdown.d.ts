@@ -2,6 +2,7 @@
 declare module 'showdown' {
 	export class Converter {
 		setFlavor(flavor: string): void;
+		setOption(key: string, value: unknown): void;
 		makeHtml(markdown: string): string;
 	}
 

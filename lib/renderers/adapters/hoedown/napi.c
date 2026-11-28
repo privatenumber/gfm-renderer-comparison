@@ -32,11 +32,14 @@ static napi_value Render(napi_env env, napi_callback_info info) {
 	char *input = (char *) malloc(length + 1);
 	napi_get_value_string_utf8(env, argv[0], input, length + 1, &length);
 
-	/* GFM-leaning extension set (hoedown has no task lists). */
+	/*
+	 * GFM-leaning extension set (hoedown has no task lists). SPACE_HEADERS
+	 * requires a space after `#`, as CommonMark and GFM do (`#a` is a paragraph).
+	 */
 	hoedown_extensions extensions =
 		HOEDOWN_EXT_TABLES | HOEDOWN_EXT_FENCED_CODE | HOEDOWN_EXT_AUTOLINK |
 		HOEDOWN_EXT_STRIKETHROUGH | HOEDOWN_EXT_NO_INTRA_EMPHASIS |
-		HOEDOWN_EXT_FOOTNOTES;
+		HOEDOWN_EXT_FOOTNOTES | HOEDOWN_EXT_SPACE_HEADERS;
 
 	hoedown_renderer *renderer = hoedown_html_renderer_new(0, 0);
 	hoedown_document *document = hoedown_document_new(renderer, extensions, 16);

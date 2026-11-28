@@ -13,7 +13,9 @@ crate-type = ["cdylib"]
 napi = "2"
 napi-derive = "2"
 # The official engine, bound directly so a stable version + GFM options are used.
-comrak = "0.52"
+# `shortcodes` gates `extension.shortcodes` (emoji). The default `cli` feature
+# already enables it; listing it keeps the dependency explicit.
+comrak = { version = "0.52", features = ["shortcodes"] }
 
 [profile.release]
 lto = true

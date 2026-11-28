@@ -1,10 +1,10 @@
 diff --git expected/comment-after-heading.html markdown-rs/comment-after-heading.html
 --- expected/comment-after-heading.html
 +++ markdown-rs/comment-after-heading.html
-@@ -1,3 +1,3 @@
+@@ -1,3 +1,4 @@
  <h1>
--  Heading text
-+  Heading text <!-- trailing comment -->
+   Heading text
++  <!--trailing comment-->
  </h1>
 diff --git expected/comment-backticks-in-table.html markdown-rs/comment-backticks-in-table.html
 --- expected/comment-backticks-in-table.html
@@ -67,7 +67,7 @@ diff --git expected/comment-block.html markdown-rs/comment-block.html
  <p>
    Before the comment.
  </p>
-+<!-- a standalone block comment -->
++<!--a standalone block comment-->
  <p>
    After the comment.
  </p>
@@ -123,7 +123,7 @@ diff --git expected/comment-in-indented-code.html markdown-rs/comment-in-indente
 @@ -1,5 +1,6 @@
 -<pre class="notranslate">
 -  <code class="notranslate">
-+<!-- comment inside an indented code block -->
++<!--comment inside an indented code block-->
 +<pre>
 +  <code>
      still code
@@ -136,7 +136,7 @@ diff --git expected/comment-in-list.html markdown-rs/comment-in-list.html
      First item
    </li>
  </ul>
-+<!-- comment between items -->
++<!--comment between items-->
  <ul>
    <li>
      Second item
@@ -180,7 +180,7 @@ diff --git expected/comment-in-table-cell.html markdown-rs/comment-in-table-cell
 +  <tbody>
 +    <tr>
 +      <td>
-+        <!-- raw comment -->
++        <!--raw comment-->
 +      </td>
 +      <td>
 +        visible
@@ -191,23 +191,26 @@ diff --git expected/comment-in-table-cell.html markdown-rs/comment-in-table-cell
 diff --git expected/comment-inline.html markdown-rs/comment-inline.html
 --- expected/comment-inline.html
 +++ markdown-rs/comment-inline.html
-@@ -1,3 +1,3 @@
+@@ -1,3 +1,5 @@
  <p>
 -  Text before and text after.
-+  Text before <!-- inline comment --> and text after.
++  Text before
++  <!--inline comment-->
++  and text after.
  </p>
 diff --git expected/comment-multiline.html markdown-rs/comment-multiline.html
 --- expected/comment-multiline.html
 +++ markdown-rs/comment-multiline.html
-@@ -1 +1 @@
+@@ -1 +1,2 @@
 -
-+<!-- multi-line comment body -->
++<!--multi-line
++comment body-->
 diff --git expected/comment-only.html markdown-rs/comment-only.html
 --- expected/comment-only.html
 +++ markdown-rs/comment-only.html
 @@ -1 +1 @@
 -
-+<!-- the entire document is only this comment -->
++<!--the entire document is only this comment-->
 diff --git expected/comment-pipe-in-table.html markdown-rs/comment-pipe-in-table.html
 --- expected/comment-pipe-in-table.html
 +++ markdown-rs/comment-pipe-in-table.html
@@ -263,13 +266,13 @@ diff --git expected/comment-with-markdown.html markdown-rs/comment-with-markdown
 +++ markdown-rs/comment-with-markdown.html
 @@ -1 +1 @@
 -
-+<!-- **bold** _italic_ and [a link](https://example.com) inside a comment -->
++<!--**bold** _italic_ and [a link](https://example.com) inside a comment-->
 diff --git expected/comment-with-raw-html.html markdown-rs/comment-with-raw-html.html
 --- expected/comment-with-raw-html.html
 +++ markdown-rs/comment-with-raw-html.html
 @@ -1 +1 @@
 -
-+<!-- <div class="x">raw tags</div> and <script>alert(1)</script> inside -->
++<!--<div class="x">raw tags</div> and &lt;script>alert(1)&lt;/script> inside-->
 diff --git expected/blockquote.html markdown-rs/blockquote.html
 --- expected/blockquote.html
 +++ markdown-rs/blockquote.html
@@ -361,13 +364,12 @@ diff --git expected/fenced-code.html markdown-rs/fenced-code.html
 diff --git expected/html-block.html markdown-rs/html-block.html
 --- expected/html-block.html
 +++ markdown-rs/html-block.html
-@@ -1,5 +1 @@
+@@ -1,4 +1,4 @@
 -<div>
--  <p>
--    A raw HTML block.
--  </p>
--</div>
-+<div class="note"> <p>A raw HTML block.</p> </div>
++<div class="note">
+   <p>
+     A raw HTML block.
+   </p>
 diff --git expected/image.html markdown-rs/image.html
 --- expected/image.html
 +++ markdown-rs/image.html
@@ -387,20 +389,6 @@ diff --git expected/indented-code.html markdown-rs/indented-code.html
 -  <br />
 -  second line
 +  indented code block second line
- </p>
-diff --git expected/inline-html.html markdown-rs/inline-html.html
---- expected/inline-html.html
-+++ markdown-rs/inline-html.html
-@@ -1,9 +1,3 @@
- <p>
--  Text with
--  <strong>
--    inline html
--  </strong>
--  and a
--  <br />
--  break.
-+  Text with <strong>inline html</strong> and a <br> break.
  </p>
 diff --git expected/inline-link.html markdown-rs/inline-link.html
 --- expected/inline-link.html
@@ -594,7 +582,7 @@ diff --git expected/entity-in-link-destination.html markdown-rs/entity-in-link-d
 diff --git expected/html-inside-table.html markdown-rs/html-inside-table.html
 --- expected/html-inside-table.html
 +++ markdown-rs/html-inside-table.html
-@@ -1,36 +1,30 @@
+@@ -1,36 +1,34 @@
 -<markdown-accessiblity-table>
 -  <table role="table">
 -    <thead>
@@ -648,7 +636,9 @@ diff --git expected/html-inside-table.html markdown-rs/html-inside-table.html
 +        bold
 +      </td>
 +      <td>
-+        <strong>hi</strong>
++        <strong>
++          hi
++        </strong>
 +      </td>
 +    </tr>
 +    <tr>
@@ -656,7 +646,9 @@ diff --git expected/html-inside-table.html markdown-rs/html-inside-table.html
 +        break
 +      </td>
 +      <td>
-+        a<br>b
++        a
++        <br />
++        b
 +      </td>
 +    </tr>
 +  </tbody>
@@ -735,7 +727,7 @@ diff --git expected/raw-html-comment.html markdown-rs/raw-html-comment.html
  <p>
    Before comment.
  </p>
-+<!-- this is an HTML comment -->
++<!--this is an HTML comment-->
  <p>
    After comment.
  </p>
@@ -1545,196 +1537,37 @@ diff --git expected/mention.html markdown-rs/mention.html
 -  for the help.
 +  Thanks @octocat and @github for the help.
  </p>
-diff --git expected/blockquote-with-html-md.html markdown-rs/blockquote-with-html-md.html
---- expected/blockquote-with-html-md.html
-+++ markdown-rs/blockquote-with-html-md.html
-@@ -1,5 +1,3 @@
- <blockquote>
--  <div>
--    *not emphasized inside quoted div*
--  </div>
-+  <div> *not emphasized inside quoted div* </div>
- </blockquote>
 diff --git expected/div-markdown-attr.html markdown-rs/div-markdown-attr.html
 --- expected/div-markdown-attr.html
 +++ markdown-rs/div-markdown-attr.html
-@@ -1,3 +1 @@
+@@ -1,3 +1,3 @@
 -<div>
--  *does markdown="1" change anything?*
--</div>
-+<div markdown="1"> *does markdown="1" change anything?* </div>
-diff --git expected/emphasis-across-inline-tag.html markdown-rs/emphasis-across-inline-tag.html
---- expected/emphasis-across-inline-tag.html
-+++ markdown-rs/emphasis-across-inline-tag.html
-@@ -1,9 +1,5 @@
- <p>
-   <em>
--    open
--    <span>
--      span
--    </span>
--    still emphasized
-+    open <span>span</span> still emphasized
-   </em>
- </p>
-diff --git expected/heading-in-div-loose.html markdown-rs/heading-in-div-loose.html
---- expected/heading-in-div-loose.html
-+++ markdown-rs/heading-in-div-loose.html
-@@ -1,5 +1,5 @@
- <div>
--  <h1>
--    a heading
--  </h1>
-+<h1>
-+  a heading
-+</h1>
++<div markdown="1">
+   *does markdown="1" change anything?*
  </div>
-diff --git expected/heading-in-div-tight.html markdown-rs/heading-in-div-tight.html
---- expected/heading-in-div-tight.html
-+++ markdown-rs/heading-in-div-tight.html
-@@ -1,3 +1 @@
--<div>
--  # not a heading
--</div>
-+<div> # not a heading </div>
-diff --git expected/list-in-div-loose.html markdown-rs/list-in-div-loose.html
---- expected/list-in-div-loose.html
-+++ markdown-rs/list-in-div-loose.html
-@@ -1,10 +1,10 @@
- <div>
--  <ul>
--    <li>
--      a list item
--    </li>
--    <li>
--      another list item
--    </li>
--  </ul>
-+<ul>
-+  <li>
-+    a list item
-+  </li>
-+  <li>
-+    another list item
-+  </li>
-+</ul>
- </div>
-diff --git expected/list-in-div-tight.html markdown-rs/list-in-div-tight.html
---- expected/list-in-div-tight.html
-+++ markdown-rs/list-in-div-tight.html
-@@ -1,3 +1 @@
--<div>
--  - not a list item - still not a list
--</div>
-+<div> - not a list item - still not a list </div>
-diff --git expected/md-after-close-tag-loose.html markdown-rs/md-after-close-tag-loose.html
---- expected/md-after-close-tag-loose.html
-+++ markdown-rs/md-after-close-tag-loose.html
-@@ -1,6 +1,4 @@
--<div>
--  content
--</div>
-+<div> content </div>
- <p>
-   <em>
-     emphasized — the blank line ended the block
-diff --git expected/md-after-close-tag-tight.html markdown-rs/md-after-close-tag-tight.html
---- expected/md-after-close-tag-tight.html
-+++ markdown-rs/md-after-close-tag-tight.html
-@@ -1,4 +1 @@
--<div>
--  content
--</div>
--*not emphasized — still in the HTML block*
-+<div> content </div> *not emphasized — still in the HTML block*
-diff --git expected/md-in-div-loose.html markdown-rs/md-in-div-loose.html
---- expected/md-in-div-loose.html
-+++ markdown-rs/md-in-div-loose.html
-@@ -1,11 +1,11 @@
- <div>
--  <p>
--    <em>
--      emphasized
--    </em>
--    and
--    <strong>
--      bold
--    </strong>
--  </p>
-+<p>
-+  <em>
-+    emphasized
-+  </em>
-+  and
-+  <strong>
-+    bold
-+  </strong>
-+</p>
- </div>
-diff --git expected/md-in-div-tight.html markdown-rs/md-in-div-tight.html
---- expected/md-in-div-tight.html
-+++ markdown-rs/md-in-div-tight.html
-@@ -1,3 +1 @@
--<div>
--  *not emphasized* and **not bold**
--</div>
-+<div> *not emphasized* and **not bold** </div>
 diff --git expected/md-in-inline-code-tag.html markdown-rs/md-in-inline-code-tag.html
 --- expected/md-in-inline-code-tag.html
 +++ markdown-rs/md-in-inline-code-tag.html
-@@ -1,9 +1,7 @@
+@@ -1,6 +1,6 @@
  <p>
--  Inline
+   Inline
 -  <code class="notranslate">
--    <em>
--      emphasized inside a code tag
--    </em>
--  </code>
--  here.
-+  Inline <code>
-+  <em>
-+    emphasized inside a code tag
-+  </em>
-+  </code> here.
- </p>
-diff --git expected/md-in-inline-span.html markdown-rs/md-in-inline-span.html
---- expected/md-in-inline-span.html
-+++ markdown-rs/md-in-inline-span.html
-@@ -1,13 +1,11 @@
- <p>
--  Inline
--  <span>
--    <em>
--      emphasized
--    </em>
--    and
--    <strong>
--      bold
--    </strong>
--  </span>
--  stay markdown.
-+  Inline <span>
-+  <em>
-+    emphasized
-+  </em>
-+  and
-+  <strong>
-+    bold
-+  </strong>
-+  </span> stay markdown.
- </p>
++  <code>
+     <em>
+       emphasized inside a code tag
+     </em>
 diff --git expected/md-in-pre.html markdown-rs/md-in-pre.html
 --- expected/md-in-pre.html
 +++ markdown-rs/md-in-pre.html
-@@ -1,3 +1 @@
+@@ -1,3 +1,3 @@
 -<pre class="notranslate">
--  *not emphasized* and # not a heading
--</pre>
-+<pre> *not emphasized* and # not a heading </pre>
++<pre>
+   *not emphasized* and # not a heading
+ </pre>
 diff --git expected/md-in-table-html.html markdown-rs/md-in-table-html.html
 --- expected/md-in-table-html.html
 +++ markdown-rs/md-in-table-html.html
-@@ -1,11 +1 @@
+@@ -1,11 +1,9 @@
 -<markdown-accessiblity-table>
 -  <table role="table">
 -    <tbody>
@@ -1746,4 +1579,12 @@ diff --git expected/md-in-table-html.html markdown-rs/md-in-table-html.html
 -    </tbody>
 -  </table>
 -</markdown-accessiblity-table>
-+<table> <tr><td>*not emphasized* in a raw table</td></tr> </table>
++<table>
++  <tbody>
++    <tr>
++      <td>
++        *not emphasized* in a raw table
++      </td>
++    </tr>
++  </tbody>
++</table>

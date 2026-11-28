@@ -9,7 +9,9 @@ const flags = ParseFlags.TABLES
 	| ParseFlags.STRIKETHROUGH
 	| ParseFlags.TASKLISTS
 	| ParseFlags.PERMISSIVE_URL_AUTO_LINKS
-	| ParseFlags.PERMISSIVE_WWW_AUTO_LINKS;
+	| ParseFlags.PERMISSIVE_WWW_AUTO_LINKS
+	// GFM's autolink extension also links bare email addresses
+	| ParseFlags.PERMISSIVE_EMAIL_AUTO_LINKS;
 
 export default await defineRenderer({
 	name: 'md4w',
