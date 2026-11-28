@@ -61,7 +61,8 @@ const results: SpeedResults = {
 			return {
 				name: renderer.name,
 				version: renderer.version,
-				samples: stats.samples.length,
+				// mitata times fast functions in batches, so count calls, not samples.
+				calls: stats.ticks,
 				avgNs: Math.round(stats.avg),
 				p50Ns: Math.round(stats.p50),
 				p99Ns: Math.round(stats.p99),

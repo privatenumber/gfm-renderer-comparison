@@ -15,7 +15,8 @@ export type SpeedResults = {
 	renderers: {
 		name: string;
 		version: string;
-		samples: number;
+		/** Renderer calls measured (mitata batches fast functions into one sample). */
+		calls: number;
 		avgNs: number;
 		p50Ns: number;
 		p99Ns: number;

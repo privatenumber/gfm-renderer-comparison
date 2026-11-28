@@ -13,7 +13,8 @@ const loadCmark = async () => {
 
 const cmark = await loadCmark();
 
-const options = {
+// Exported so scripts/fetch-gfm-spec.ts selects spec examples with the same options.
+export const renderOptions = {
 	footnotes: true,
 	unsafe: true,
 	extensions: {
@@ -27,5 +28,5 @@ const options = {
 
 export default await defineRenderer({
 	name: 'cmark-gfm',
-	render: markdown => cmark.renderHtmlSync(markdown, options),
+	render: markdown => cmark.renderHtmlSync(markdown, renderOptions),
 });

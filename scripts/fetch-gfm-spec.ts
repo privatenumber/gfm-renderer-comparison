@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 
 import cmark from 'cmark-gfm';
 
+import { renderOptions } from '../lib/renderers/adapters/cmark-gfm.ts';
 import type { ExcludedExample, SpecExample, SpecFile } from '../lib/spec.ts';
 
 /**
@@ -83,12 +84,12 @@ const parseSpec = (source: string): SpecExample[] => {
 	return examples;
 };
 
-// Same options as lib/renderers/adapters/cmark-gfm.ts, which renders every
-// example with all of these extensions on.
-const adapterExtensions = ['table', 'strikethrough', 'autolink', 'tagfilter', 'tasklist'];
+// The cmark-gfm adapter renders every example with all of these extensions on.
+const adapterExtensions = Object.entries(renderOptions.extensions)
+	.filter(([, enabled]) => enabled)
+	.map(([extension]) => extension);
 const renderWithExtensions = (markdown: string, extensions: string[]) => cmark.renderHtmlSync(markdown, {
-	footnotes: true,
-	unsafe: true,
+	...renderOptions,
 	extensions: Object.fromEntries(extensions.map(extension => [extension, true])),
 });
 
