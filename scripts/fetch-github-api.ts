@@ -8,7 +8,8 @@ import { loadCases } from '../lib/corpus.ts';
  * (POST /markdown, mode: gfm, no repo context) and caches each as HTML.
  *
  * This is the primary ground truth: it includes GitHub's post-processing and
- * sanitization, i.e. exactly how a README/comment renders on github.com.
+ * sanitization, as GitHub renders a comment: soft breaks become `<br>` and
+ * @mentions are linked. See notes/gfm-renderer-comparison/ground-truth.md.
  *
  * Re-run with FORCE=1 to refetch already-cached cases.
  */

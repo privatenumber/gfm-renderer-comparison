@@ -631,6 +631,14 @@ diff --git expected/entity-in-link-destination.html md4w/entity-in-link-destinat
      b
    </a>
    <a href="a?q=&">
+diff --git expected/heading-attributes-literal.html md4w/heading-attributes-literal.html
+--- expected/heading-attributes-literal.html
++++ md4w/heading-attributes-literal.html
+@@ -1,3 +1,4 @@
+ <h1>
+   Title {#custom .cls}
++  <a aria-hidden="true" class="anchor" href="#title-custom-.cls" id="title-custom-.cls" />
+ </h1>
 diff --git expected/html-inside-table.html md4w/html-inside-table.html
 --- expected/html-inside-table.html
 +++ md4w/html-inside-table.html
@@ -777,18 +785,6 @@ diff --git expected/raw-html-comment.html md4w/raw-html-comment.html
 +<!--this is an HTML comment-->
  <p>
    After comment.
- </p>
-diff --git expected/autolink-email.html md4w/autolink-email.html
---- expected/autolink-email.html
-+++ md4w/autolink-email.html
-@@ -1,7 +1,3 @@
- <p>
--  Email me at
--  <a href="mailto:someone@example.com">
--    someone@example.com
--  </a>
--  please.
-+  Email me at someone@example.com please.
  </p>
 diff --git expected/autolink-in-parentheses.html md4w/autolink-in-parentheses.html
 --- expected/autolink-in-parentheses.html

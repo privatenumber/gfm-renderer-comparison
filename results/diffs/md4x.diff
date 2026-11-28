@@ -579,6 +579,15 @@ diff --git expected/entity-in-link-destination.html md4x/entity-in-link-destinat
      c
    </a>
  </p>
+diff --git expected/heading-attributes-literal.html md4x/heading-attributes-literal.html
+--- expected/heading-attributes-literal.html
++++ md4x/heading-attributes-literal.html
+@@ -1,3 +1,3 @@
+-<h1>
+-  Title {#custom .cls}
++<h1 class="cls" id="custom">
++  Title
+ </h1>
 diff --git expected/html-inside-table.html md4x/html-inside-table.html
 --- expected/html-inside-table.html
 +++ md4x/html-inside-table.html

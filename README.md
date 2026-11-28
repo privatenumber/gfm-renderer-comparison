@@ -15,8 +15,8 @@ const rendererTable = buildRendererTable();
 // Reference-grade engines that lead the GFM-spec set; cmark-gfm only when built.
 const hasCmark = renderers.some(renderer => renderer.name === 'cmark-gfm');
 const specLeaders = hasCmark
-	? '`micromark`, `remark-rehype`, `comrak`, and `cmark-gfm`'
-	: '`micromark`, `remark-rehype`, and `comrak`';
+	? '`micromark`, `remark-rehype`, `comrak`, `markdown-rs`, and `cmark-gfm`'
+	: '`micromark`, `remark-rehype`, `comrak`, and `markdown-rs`';
 
 // Fastest renderer label (linked to its repo), noting when a native C engine takes the top spot.
 const fastestLabel = linkRenderer(speed.summary.fastest)
@@ -27,10 +27,10 @@ Compares JavaScript GFM renderers against **GitHub's own markdown rendering** fo
 
 **TL;DR**
 
-- **Closest to GitHub's output:** <!--mdeval linkRenderer(accuracy.summary.apiWinner)-->[`marked-github`](https://github.com/markedjs/marked)<!--/mdeval--> (mean similarity <!--mdeval accuracy.summary.apiWinnerSimilarity-->0.900<!--/mdeval-->, structural <!--mdeval accuracy.summary.apiWinnerStructural-->49.1%<!--/mdeval-->). A composed pipeline, not a single engine.
+- **Closest to GitHub's output:** <!--mdeval linkRenderer(accuracy.summary.apiWinner)-->[`marked-github`](https://github.com/markedjs/marked)<!--/mdeval--> (mean similarity <!--mdeval accuracy.summary.apiWinnerSimilarity-->0.902<!--/mdeval-->, structural <!--mdeval accuracy.summary.apiWinnerStructural-->50.0%<!--/mdeval-->). A composed pipeline, not a single engine.
 - **Most accurate raw engine** (vs the GFM spec): <!--mdeval linkRenderer(accuracy.summary.specWinner)-->[`remark-rehype`](https://github.com/remarkjs/remark-gfm)<!--/mdeval--> (mean similarity <!--mdeval accuracy.summary.specWinnerSimilarity-->0.993<!--/mdeval-->).
-- **Fastest:** <!--mdeval fastestLabel-->[`pulldown-cmark`](https://github.com/raphlinus/pulldown-cmark)<!--/mdeval-->.
-- **Best all-rounder:** <!--mdeval linkRenderer('comrak')-->[`comrak`](https://github.com/kivikakk/comrak)<!--/mdeval-->, with reference-grade accuracy (matches <!--mdeval linkRenderer('cmark-gfm')-->[`cmark-gfm`](https://github.com/BinaryMuse/node-cmark-gfm)<!--/mdeval--> across the GFM spec) at native Rust speed.
+- **Fastest:** <!--mdeval fastestLabel-->[`hoedown`](https://github.com/hoedown/node-hoedown)<!--/mdeval-->.
+- **Best all-rounder:** <!--mdeval linkRenderer('comrak')-->[`comrak`](https://github.com/kivikakk/comrak)<!--/mdeval-->, the closest single engine to GitHub's output, with reference-grade accuracy on the GFM spec at native Rust speed.
 
 **Renderers** (<!--mdeval renderers.length-->19<!--/mdeval-->), ordered by most recent commit so the least-maintained sink to the bottom:
 
@@ -62,7 +62,7 @@ Compares JavaScript GFM renderers against **GitHub's own markdown rendering** fo
 
 Each renderer is configured in its most GitHub-like mode (all GFM extensions on, raw HTML passed through, no smartypants, soft line breaks), then run against two ground-truth sets:
 
-1. **GitHub API**: `POST https://api.github.com/markdown` (`mode: gfm`, no repo context), cached beside each case as `corpus/<category>/<id>.html`. The real "render like a README" target, including GitHub's sanitization and post-processing.
+1. **GitHub API**: `POST https://api.github.com/markdown` (`mode: gfm`, no repo context), cached beside each case as `corpus/<category>/<id>.html`. This is GitHub's comment rendering, including its sanitization and post-processing. Its parse differs from how GitHub renders repository files, such as a README, in two comment behaviors: soft line breaks become `<br>`, and `@mentions` become links. The renderers here keep soft breaks, so the few soft-break cases cost every renderer the same. See [how the API set was chosen](notes/gfm-renderer-comparison/ground-truth.md).
 2. **[Official GFM spec](https://github.github.com/gfm/)**: the <!--mdeval accuracy.specTotal-->672<!--/mdeval--> cmark-gfm reference examples (`corpus/spec.json`), unsanitized and decoration-free.
 
 Outputs are compared with no lossy pre-normalization: each is parsed to an HTML tree and flattened to a token stream, then an [LCS](https://en.wikipedia.org/wiki/Longest_common_subsequence) diff reports *every* differing token, categorized (tag / attribute / text / comment). Parsing ignores only genuinely insignificant things: attribute order, inter-block whitespace, and boolean-attribute spelling.
@@ -86,11 +86,11 @@ Three metrics summarize each renderer against a target:
 
 ## Accuracy
 
-### vs GitHub API (<!--mdeval accuracy.total-->112<!--/mdeval--> cases)
+### vs GitHub API (<!--mdeval accuracy.total-->114<!--/mdeval--> cases)
 
 <!--mdeval block(accuracy.apiChart)-->
-<a href="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27remark-rehype%27%2C%27md4x%27%2C%27marked%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27markdown-rs%27%2C%27hoedown%27%2C%27showdown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.9%2C0.871%2C0.867%2C0.864%2C0.863%2C0.857%2C0.854%2C0.849%2C0.838%2C0.834%2C0.809%2C0.793%2C0.791%2C0.756%2C0.689%2C0.648%2C0.631%2C0.621%2C0.613%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%2324292f%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%2324292f1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4#gh-light-mode-only"><img alt="Mean similarity to the GitHub API" src="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27remark-rehype%27%2C%27md4x%27%2C%27marked%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27markdown-rs%27%2C%27hoedown%27%2C%27showdown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.9%2C0.871%2C0.867%2C0.864%2C0.863%2C0.857%2C0.854%2C0.849%2C0.838%2C0.834%2C0.809%2C0.793%2C0.791%2C0.756%2C0.689%2C0.648%2C0.631%2C0.621%2C0.613%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%2324292f%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%2324292f1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4"></a>
-<a href="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27remark-rehype%27%2C%27md4x%27%2C%27marked%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27markdown-rs%27%2C%27hoedown%27%2C%27showdown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.9%2C0.871%2C0.867%2C0.864%2C0.863%2C0.857%2C0.854%2C0.849%2C0.838%2C0.834%2C0.809%2C0.793%2C0.791%2C0.756%2C0.689%2C0.648%2C0.631%2C0.621%2C0.613%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%23f0f6fc%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%23f0f6fc1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4#gh-dark-mode-only"><img alt="Mean similarity to the GitHub API" src="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27remark-rehype%27%2C%27md4x%27%2C%27marked%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27markdown-rs%27%2C%27hoedown%27%2C%27showdown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.9%2C0.871%2C0.867%2C0.864%2C0.863%2C0.857%2C0.854%2C0.849%2C0.838%2C0.834%2C0.809%2C0.793%2C0.791%2C0.756%2C0.689%2C0.648%2C0.631%2C0.621%2C0.613%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%23f0f6fc%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%23f0f6fc1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4"></a>
+<a href="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27markdown-rs%27%2C%27remark-rehype%27%2C%27marked%27%2C%27md4x%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27showdown%27%2C%27hoedown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.902%2C0.889%2C0.869%2C0.867%2C0.866%2C0.865%2C0.856%2C0.856%2C0.851%2C0.841%2C0.835%2C0.799%2C0.797%2C0.76%2C0.695%2C0.654%2C0.636%2C0.628%2C0.62%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%2324292f%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%2324292f1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4#gh-light-mode-only"><img alt="Mean similarity to the GitHub API" src="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27markdown-rs%27%2C%27remark-rehype%27%2C%27marked%27%2C%27md4x%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27showdown%27%2C%27hoedown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.902%2C0.889%2C0.869%2C0.867%2C0.866%2C0.865%2C0.856%2C0.856%2C0.851%2C0.841%2C0.835%2C0.799%2C0.797%2C0.76%2C0.695%2C0.654%2C0.636%2C0.628%2C0.62%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%2324292f%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%2324292f1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%2324292f%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4"></a>
+<a href="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27markdown-rs%27%2C%27remark-rehype%27%2C%27marked%27%2C%27md4x%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27showdown%27%2C%27hoedown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.902%2C0.889%2C0.869%2C0.867%2C0.866%2C0.865%2C0.856%2C0.856%2C0.851%2C0.841%2C0.835%2C0.799%2C0.797%2C0.76%2C0.695%2C0.654%2C0.636%2C0.628%2C0.62%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%23f0f6fc%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%23f0f6fc1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4#gh-dark-mode-only"><img alt="Mean similarity to the GitHub API" src="https://quickchart.io/chart?c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27marked-github%27%2C%27comrak%27%2C%27cmark-gfm%27%2C%27micromark%27%2C%27markdown-rs%27%2C%27remark-rehype%27%2C%27marked%27%2C%27md4x%27%2C%27markdown-it%27%2C%27pulldown-cmark%27%2C%27md4w%27%2C%27showdown%27%2C%27hoedown%27%2C%27commonmark%27%2C%27micro-down%27%2C%27markdown%27%2C%27simple-markdown%27%2C%27nano-markdown%27%2C%27snarkdown%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Mean+similarity%27%2Cdata%3A%5B0.902%2C0.889%2C0.869%2C0.867%2C0.866%2C0.865%2C0.856%2C0.856%2C0.851%2C0.841%2C0.835%2C0.799%2C0.797%2C0.76%2C0.695%2C0.654%2C0.636%2C0.628%2C0.62%5D%2CbackgroundColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+0.7%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+0.7%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+0.7%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+0.7%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+0.7%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+0.7%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+0.7%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+0.7%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+0.7%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+0.7%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+0.7%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+0.7%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+0.7%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+0.7%29%27%5D%2CborderColor%3A%5B%27hsla%28184%2C+74%25%2C+55%25%2C+1%29%27%2C%27hsla%28197%2C+72%25%2C+44%25%2C+1%29%27%2C%27hsla%2887%2C+73%25%2C+50%25%2C+1%29%27%2C%27hsla%28334%2C+73%25%2C+56%25%2C+1%29%27%2C%27hsla%28137%2C+81%25%2C+47%25%2C+1%29%27%2C%27hsla%28339%2C+76%25%2C+55%25%2C+1%29%27%2C%27hsla%28160%2C+72%25%2C+57%25%2C+1%29%27%2C%27hsla%28336%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28245%2C+74%25%2C+51%25%2C+1%29%27%2C%27hsla%28121%2C+69%25%2C+55%25%2C+1%29%27%2C%27hsla%28262%2C+78%25%2C+54%25%2C+1%29%27%2C%27hsla%28357%2C+73%25%2C+52%25%2C+1%29%27%2C%27hsla%2837%2C+81%25%2C+44%25%2C+1%29%27%2C%27hsla%28235%2C+70%25%2C+49%25%2C+1%29%27%2C%27hsla%28170%2C+72%25%2C+51%25%2C+1%29%27%2C%27hsla%284%2C+70%25%2C+44%25%2C+1%29%27%2C%27hsla%28192%2C+80%25%2C+46%25%2C+1%29%27%2C%27hsla%28332%2C+74%25%2C+54%25%2C+1%29%27%2C%27hsla%28209%2C+72%25%2C+51%25%2C+1%29%27%5D%2CborderWidth%3A1%7D%5D%7D%2Coptions%3A%7Bscales%3A%7Bx%3A%7Bticks%3A%7Bcolor%3A%27%23f0f6fc%27%2CmaxRotation%3A45%2CminRotation%3A45%7D%2Cgrid%3A%7Bdisplay%3Afalse%7D%7D%2Cy%3A%7Bmin%3A0%2Cmax%3A1%2Cticks%3A%7Bcolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%2Ctitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A14%7D%7D%2Cgrid%3A%7Bcolor%3A%27%23f0f6fc1a%27%7D%7D%7D%2Cplugins%3A%7Btitle%3A%7Bdisplay%3Atrue%2Ctext%3A%27Mean+similarity+to+the+GitHub+API%27%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A20%7D%7D%2Clegend%3A%7Bdisplay%3Afalse%7D%2Cdatalabels%3A%7Banchor%3A%27end%27%2Calign%3A%27top%27%2Cformatter%3A%28value++++++++%29+%3D%3E+value.toFixed%283%29%2Ccolor%3A%27%23f0f6fc%27%2Cfont%3A%7Bsize%3A10%7D%7D%7D%7D%7D&w=900&h=400&ref=qc-js&bkg=transparent&f=svg&v=4"></a>
 <!--/mdeval-->
 
 Each renderer name links to its full diff against GitHub: every differing case, line by line (`expected/` in those diffs is GitHub's API output).
@@ -98,25 +98,25 @@ Each renderer name links to its full diff against GitHub: every differing case, 
 <!--mdeval block(accuracy.apiTable)-->
 | Rank | Renderer | Mean similarity | Structural | Exact |
 | - | - | - | - | - |
-| 1 | [marked-github](results/diffs/marked-github.diff) | 0.900 | 49.1% | 3.6% |
-| 2 | [comrak](results/diffs/comrak.diff) | 0.871 | 41.1% | 0.0% |
-| 3 | [cmark-gfm](results/diffs/cmark-gfm.diff) | 0.867 | 40.2% | 0.0% |
-| 4 | [micromark](results/diffs/micromark.diff) | 0.864 | 39.3% | 33.9% |
-| 5 | [remark-rehype](results/diffs/remark-rehype.diff) | 0.863 | 38.4% | 35.7% |
-| 6 | [md4x](results/diffs/md4x.diff) | 0.857 | 38.4% | 0.0% |
-| 7 | [marked](results/diffs/marked.diff) | 0.854 | 38.4% | 3.6% |
-| 8 | [markdown-it](results/diffs/markdown-it.diff) | 0.849 | 35.7% | 6.3% |
-| 9 | [pulldown-cmark](results/diffs/pulldown-cmark.diff) | 0.838 | 37.5% | 6.3% |
-| 10 | [md4w](results/diffs/md4w.diff) | 0.834 | 33.0% | 0.0% |
-| 11 | [markdown-rs](results/diffs/markdown-rs.diff) | 0.809 | 28.6% | 24.1% |
-| 12 | [hoedown](results/diffs/hoedown.diff) | 0.793 | 29.5% | 0.0% |
-| 13 | [showdown](results/diffs/showdown.diff) | 0.791 | 30.4% | 18.8% |
-| 14 | [commonmark](results/diffs/commonmark.diff) | 0.756 | 35.7% | 0.0% |
-| 15 | [micro-down](results/diffs/micro-down.diff) | 0.689 | 19.6% | 8.0% |
-| 16 | [markdown](results/diffs/markdown.diff) | 0.648 | 18.8% | 5.4% |
-| 17 | [simple-markdown](results/diffs/simple-markdown.diff) | 0.631 | 3.6% | 0.0% |
-| 18 | [nano-markdown](results/diffs/nano-markdown.diff) | 0.621 | 14.3% | 3.6% |
-| 19 | [snarkdown](results/diffs/snarkdown.diff) | 0.613 | 4.5% | 0.0% |
+| 1 | [marked-github](results/diffs/marked-github.diff) | 0.902 | 50.0% | 3.5% |
+| 2 | [comrak](results/diffs/comrak.diff) | 0.889 | 43.0% | 0.0% |
+| 3 | [cmark-gfm](results/diffs/cmark-gfm.diff) | 0.869 | 41.2% | 0.0% |
+| 4 | [micromark](results/diffs/micromark.diff) | 0.867 | 40.4% | 34.2% |
+| 5 | [markdown-rs](results/diffs/markdown-rs.diff) | 0.866 | 40.4% | 34.2% |
+| 6 | [remark-rehype](results/diffs/remark-rehype.diff) | 0.865 | 39.5% | 36.8% |
+| 7 | [marked](results/diffs/marked.diff) | 0.856 | 39.5% | 3.5% |
+| 8 | [md4x](results/diffs/md4x.diff) | 0.856 | 38.6% | 0.0% |
+| 9 | [markdown-it](results/diffs/markdown-it.diff) | 0.851 | 36.8% | 6.1% |
+| 10 | [pulldown-cmark](results/diffs/pulldown-cmark.diff) | 0.841 | 38.6% | 6.1% |
+| 11 | [md4w](results/diffs/md4w.diff) | 0.835 | 34.2% | 0.0% |
+| 12 | [showdown](results/diffs/showdown.diff) | 0.799 | 31.6% | 23.7% |
+| 13 | [hoedown](results/diffs/hoedown.diff) | 0.797 | 30.7% | 0.0% |
+| 14 | [commonmark](results/diffs/commonmark.diff) | 0.760 | 36.8% | 0.0% |
+| 15 | [micro-down](results/diffs/micro-down.diff) | 0.695 | 21.1% | 9.6% |
+| 16 | [markdown](results/diffs/markdown.diff) | 0.654 | 20.2% | 6.1% |
+| 17 | [simple-markdown](results/diffs/simple-markdown.diff) | 0.636 | 4.4% | 0.9% |
+| 18 | [nano-markdown](results/diffs/nano-markdown.diff) | 0.628 | 15.8% | 5.3% |
+| 19 | [snarkdown](results/diffs/snarkdown.diff) | 0.620 | 5.3% | 0.9% |
 <!--/mdeval-->
 
 <details>
@@ -125,25 +125,25 @@ Each renderer name links to its full diff against GitHub: every differing case, 
 <!--mdeval block(accuracy.apiByCategory)-->
 | Rank | Renderer | comments | commonmark | edge | gfm | github | markdown-in-html |
 | - | - | - | - | - | - | - | - |
-| 1 | marked-github | 0.663 | 0.948 | 0.927 | 0.924 | 0.891 | 0.983 |
-| 2 | comrak | 0.639 | 0.932 | 0.922 | 0.947 | 0.681 | 0.983 |
-| 3 | cmark-gfm | 0.639 | 0.932 | 0.922 | 0.925 | 0.674 | 0.983 |
-| 4 | micromark | 0.639 | 0.932 | 0.893 | 0.925 | 0.698 | 0.983 |
-| 5 | remark-rehype | 0.639 | 0.932 | 0.893 | 0.919 | 0.698 | 0.983 |
-| 6 | md4x | 0.631 | 0.932 | 0.893 | 0.896 | 0.688 | 0.983 |
-| 7 | marked | 0.639 | 0.932 | 0.893 | 0.913 | 0.625 | 0.983 |
-| 8 | markdown-it | 0.639 | 0.932 | 0.893 | 0.886 | 0.625 | 0.983 |
-| 9 | pulldown-cmark | 0.639 | 0.932 | 0.893 | 0.814 | 0.642 | 0.983 |
-| 10 | md4w | 0.605 | 0.899 | 0.908 | 0.886 | 0.611 | 0.958 |
-| 11 | markdown-rs | 0.576 | 0.893 | 0.874 | 0.925 | 0.694 | 0.733 |
-| 12 | hoedown | 0.554 | 0.901 | 0.843 | 0.787 | 0.663 | 0.877 |
-| 13 | showdown | 0.571 | 0.929 | 0.823 | 0.783 | 0.652 | 0.833 |
-| 14 | commonmark | 0.494 | 0.932 | 0.862 | 0.508 | 0.625 | 0.983 |
-| 15 | micro-down | 0.426 | 0.831 | 0.794 | 0.660 | 0.569 | 0.681 |
-| 16 | markdown | 0.407 | 0.854 | 0.769 | 0.516 | 0.609 | 0.535 |
-| 17 | simple-markdown | 0.471 | 0.702 | 0.681 | 0.705 | 0.520 | 0.581 |
-| 18 | nano-markdown | 0.357 | 0.772 | 0.752 | 0.481 | 0.622 | 0.605 |
-| 19 | snarkdown | 0.404 | 0.755 | 0.695 | 0.452 | 0.493 | 0.759 |
+| 1 | marked-github | 0.663 | 0.950 | 0.930 | 0.924 | 0.891 | 0.983 |
+| 2 | comrak | 0.639 | 0.934 | 0.926 | 0.960 | 0.798 | 0.983 |
+| 3 | cmark-gfm | 0.639 | 0.934 | 0.926 | 0.925 | 0.674 | 0.983 |
+| 4 | micromark | 0.639 | 0.934 | 0.898 | 0.925 | 0.698 | 0.983 |
+| 5 | markdown-rs | 0.639 | 0.934 | 0.898 | 0.925 | 0.694 | 0.983 |
+| 6 | remark-rehype | 0.639 | 0.934 | 0.898 | 0.919 | 0.698 | 0.983 |
+| 7 | marked | 0.639 | 0.934 | 0.898 | 0.913 | 0.625 | 0.983 |
+| 8 | md4x | 0.631 | 0.934 | 0.879 | 0.896 | 0.688 | 0.983 |
+| 9 | markdown-it | 0.639 | 0.934 | 0.898 | 0.886 | 0.625 | 0.983 |
+| 10 | pulldown-cmark | 0.639 | 0.934 | 0.898 | 0.814 | 0.642 | 0.983 |
+| 11 | md4w | 0.605 | 0.903 | 0.893 | 0.900 | 0.611 | 0.958 |
+| 12 | showdown | 0.582 | 0.924 | 0.833 | 0.793 | 0.673 | 0.833 |
+| 13 | hoedown | 0.554 | 0.905 | 0.850 | 0.787 | 0.663 | 0.877 |
+| 14 | commonmark | 0.494 | 0.934 | 0.868 | 0.508 | 0.625 | 0.983 |
+| 15 | micro-down | 0.426 | 0.836 | 0.804 | 0.660 | 0.569 | 0.681 |
+| 16 | markdown | 0.407 | 0.859 | 0.780 | 0.516 | 0.609 | 0.535 |
+| 17 | simple-markdown | 0.471 | 0.707 | 0.696 | 0.705 | 0.520 | 0.581 |
+| 18 | nano-markdown | 0.357 | 0.779 | 0.764 | 0.481 | 0.622 | 0.605 |
+| 19 | snarkdown | 0.404 | 0.761 | 0.709 | 0.452 | 0.493 | 0.759 |
 <!--/mdeval-->
 
 </details>
@@ -157,18 +157,18 @@ Reference HTML from the cmark-gfm spec suite (unsanitized; no `rel="nofollow"`, 
 | - | - | - | - | - |
 | 1 | remark-rehype | 0.993 | 97.3% | 81.0% |
 | 2 | micromark | 0.992 | 96.7% | 87.2% |
-| 3 | comrak | 0.988 | 95.4% | 0.3% |
-| 4 | md4x | 0.988 | 95.1% | 0.3% |
-| 5 | markdown-it | 0.988 | 94.6% | 4.6% |
-| 6 | pulldown-cmark | 0.986 | 94.6% | 4.6% |
-| 7 | cmark-gfm | 0.986 | 94.9% | 0.3% |
-| 8 | marked | 0.982 | 93.5% | 3.7% |
-| 9 | commonmark | 0.977 | 93.5% | 0.3% |
-| 10 | marked-github | 0.977 | 90.0% | 8.8% |
-| 11 | md4w | 0.960 | 87.4% | 0.3% |
-| 12 | markdown-rs | 0.936 | 86.6% | 77.2% |
-| 13 | hoedown | 0.821 | 55.5% | 0.3% |
-| 14 | showdown | 0.805 | 47.3% | 33.0% |
+| 3 | comrak | 0.991 | 96.4% | 0.3% |
+| 4 | markdown-rs | 0.990 | 96.6% | 87.1% |
+| 5 | md4x | 0.988 | 95.1% | 0.3% |
+| 6 | markdown-it | 0.988 | 94.6% | 4.6% |
+| 7 | pulldown-cmark | 0.986 | 94.6% | 4.6% |
+| 8 | cmark-gfm | 0.986 | 94.9% | 0.3% |
+| 9 | marked | 0.982 | 93.5% | 3.7% |
+| 10 | commonmark | 0.977 | 93.5% | 0.3% |
+| 11 | marked-github | 0.977 | 90.0% | 8.8% |
+| 12 | md4w | 0.960 | 87.6% | 0.3% |
+| 13 | hoedown | 0.823 | 55.8% | 0.3% |
+| 14 | showdown | 0.823 | 57.3% | 39.4% |
 | 15 | markdown | 0.735 | 41.1% | 23.1% |
 | 16 | micro-down | 0.636 | 25.3% | 14.4% |
 | 17 | nano-markdown | 0.586 | 21.0% | 8.9% |
@@ -184,18 +184,18 @@ Reference HTML from the cmark-gfm spec suite (unsanitized; no `rel="nofollow"`, 
 | - | - | - | - | - | - | - |
 | 1 | remark-rehype | 1.000 | 0.927 | 1.000 | 0.988 | 0.571 |
 | 2 | micromark | 1.000 | 1.000 | 1.000 | 0.988 | 1.000 |
-| 3 | comrak | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
-| 4 | md4x | 0.892 | 0.850 | 1.000 | 0.873 | 0.571 |
-| 5 | markdown-it | 0.981 | 0.884 | 0.875 | 0.866 | 0.571 |
-| 6 | pulldown-cmark | 0.971 | 1.000 | 1.000 | 0.605 | 0.571 |
-| 7 | cmark-gfm | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
-| 8 | marked | 1.000 | 1.000 | 1.000 | 1.000 | 0.571 |
-| 9 | commonmark | 0.365 | 0.533 | 0.808 | 0.605 | 0.571 |
-| 10 | marked-github | 1.000 | 1.000 | 1.000 | 0.956 | 0.571 |
-| 11 | md4w | 0.888 | 0.850 | 1.000 | 0.807 | 0.571 |
-| 12 | markdown-rs | 1.000 | 1.000 | 1.000 | 0.988 | 0.579 |
+| 3 | comrak | 1.000 | 0.884 | 1.000 | 1.000 | 1.000 |
+| 4 | markdown-rs | 1.000 | 1.000 | 1.000 | 0.988 | 1.000 |
+| 5 | md4x | 0.892 | 0.850 | 1.000 | 0.873 | 0.571 |
+| 6 | markdown-it | 0.981 | 0.884 | 0.875 | 0.866 | 0.571 |
+| 7 | pulldown-cmark | 0.971 | 1.000 | 1.000 | 0.605 | 0.571 |
+| 8 | cmark-gfm | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| 9 | marked | 1.000 | 1.000 | 1.000 | 1.000 | 0.571 |
+| 10 | commonmark | 0.365 | 0.533 | 0.808 | 0.605 | 0.571 |
+| 11 | marked-github | 1.000 | 1.000 | 1.000 | 0.956 | 0.571 |
+| 12 | md4w | 0.888 | 0.850 | 1.000 | 0.886 | 0.571 |
 | 13 | hoedown | 0.885 | 0.533 | 1.000 | 0.990 | 0.571 |
-| 14 | showdown | 0.757 | 0.864 | 1.000 | 0.907 | 0.571 |
+| 14 | showdown | 0.788 | 0.864 | 1.000 | 0.907 | 0.571 |
 | 15 | markdown | 0.356 | 0.533 | 0.808 | 0.594 | 0.550 |
 | 16 | micro-down | 0.552 | 0.533 | 0.667 | 0.597 | 0.550 |
 | 17 | nano-markdown | 0.319 | 0.533 | 1.000 | 0.610 | 0.571 |
@@ -207,7 +207,7 @@ Reference HTML from the cmark-gfm spec suite (unsanitized; no `rel="nofollow"`, 
 
 ## Speed
 
-Single mixed workload: the entire <!--mdeval speed.corpusKb-->6.4<!--/mdeval--> KB fixture corpus rendered per op (`mitata`, <!--mdeval speed.context-->node 26.13.0, Apple M2 Max<!--/mdeval-->).
+Single mixed workload: the entire <!--mdeval speed.corpusKb-->6.5<!--/mdeval--> KB fixture corpus rendered per op (`mitata`, <!--mdeval speed.context-->node 26.13.0, Apple M2 Max<!--/mdeval-->).
 
 > [!NOTE]
 > Throughput is a single-machine snapshot from one run, so treat the figures as relative, not absolute. `hoedown` and `pulldown-cmark` sit within run-to-run noise of each other, so the top spot can swap between runs.
@@ -215,56 +215,56 @@ Single mixed workload: the entire <!--mdeval speed.corpusKb-->6.4<!--/mdeval--> 
 <!--mdeval block(speed.table)-->
 | Rank | Renderer | Avg / render | Throughput | Relative |
 | - | - | - | - | - |
-| 1 | pulldown-cmark | 0.054 ms | 18,466 ops/s | 1.00× (fastest) |
-| 2 | hoedown | 0.054 ms | 18,386 ops/s | 1.00× slower |
-| 3 | md4w | 0.066 ms | 15,241 ops/s | 1.21× slower |
-| 4 | md4x | 0.072 ms | 13,916 ops/s | 1.33× slower |
-| 5 | nano-markdown | 0.146 ms | 6,845 ops/s | 2.70× slower |
-| 6 | comrak | 0.190 ms | 5,252 ops/s | 3.52× slower |
-| 7 | cmark-gfm | 0.191 ms | 5,225 ops/s | 3.53× slower |
-| 8 | snarkdown | 0.252 ms | 3,970 ops/s | 4.65× slower |
-| 9 | commonmark | 0.278 ms | 3,593 ops/s | 5.14× slower |
-| 10 | marked | 0.465 ms | 2,150 ops/s | 8.59× slower |
-| 11 | micro-down | 0.481 ms | 2,081 ops/s | 8.87× slower |
-| 12 | markdown-it | 0.518 ms | 1,929 ops/s | 9.57× slower |
-| 13 | markdown | 0.817 ms | 1,224 ops/s | 15.09× slower |
-| 14 | simple-markdown | 1.189 ms | 841 ops/s | 21.96× slower |
-| 15 | markdown-rs | 1.196 ms | 836 ops/s | 22.09× slower |
-| 16 | marked-github | 1.200 ms | 833 ops/s | 22.17× slower |
-| 17 | showdown | 2.140 ms | 467 ops/s | 39.52× slower |
-| 18 | micromark | 6.019 ms | 166 ops/s | 111.14× slower |
-| 19 | remark-rehype | 7.146 ms | 140 ops/s | 131.97× slower |
+| 1 | hoedown | 0.053 ms | 18,792 ops/s | 1.00× (fastest) |
+| 2 | pulldown-cmark | 0.054 ms | 18,524 ops/s | 1.01× slower |
+| 3 | md4w | 0.067 ms | 14,836 ops/s | 1.27× slower |
+| 4 | md4x | 0.073 ms | 13,778 ops/s | 1.36× slower |
+| 5 | nano-markdown | 0.138 ms | 7,258 ops/s | 2.59× slower |
+| 6 | comrak | 0.183 ms | 5,463 ops/s | 3.44× slower |
+| 7 | cmark-gfm | 0.188 ms | 5,309 ops/s | 3.54× slower |
+| 8 | snarkdown | 0.249 ms | 4,023 ops/s | 4.67× slower |
+| 9 | commonmark | 0.273 ms | 3,659 ops/s | 5.14× slower |
+| 10 | marked | 0.443 ms | 2,257 ops/s | 8.33× slower |
+| 11 | markdown-it | 0.468 ms | 2,135 ops/s | 8.80× slower |
+| 12 | micro-down | 0.475 ms | 2,107 ops/s | 8.92× slower |
+| 13 | markdown | 0.784 ms | 1,275 ops/s | 14.74× slower |
+| 14 | marked-github | 1.143 ms | 875 ops/s | 21.48× slower |
+| 15 | markdown-rs | 1.151 ms | 869 ops/s | 21.62× slower |
+| 16 | simple-markdown | 1.178 ms | 849 ops/s | 22.14× slower |
+| 17 | showdown | 2.080 ms | 481 ops/s | 39.09× slower |
+| 18 | micromark | 5.224 ms | 191 ops/s | 98.16× slower |
+| 19 | remark-rehype | 6.594 ms | 152 ops/s | 123.91× slower |
 <!--/mdeval-->
 
 ## Verdict
 
 ### Accuracy
 
-- **Closest to GitHub (API set):** <!--mdeval code(accuracy.summary.apiWinner)-->`marked-github`<!--/mdeval-->, mean similarity <!--mdeval accuracy.summary.apiWinnerSimilarity-->0.900<!--/mdeval-->, structural match <!--mdeval accuracy.summary.apiWinnerStructural-->49.1%<!--/mdeval-->.
+- **Closest to GitHub (API set):** <!--mdeval code(accuracy.summary.apiWinner)-->`marked-github`<!--/mdeval-->, mean similarity <!--mdeval accuracy.summary.apiWinnerSimilarity-->0.902<!--/mdeval-->, structural match <!--mdeval accuracy.summary.apiWinnerStructural-->50.0%<!--/mdeval-->.
 - **Closest to the GFM spec:** <!--mdeval code(accuracy.summary.specWinner)-->`remark-rehype`<!--/mdeval-->, mean similarity <!--mdeval accuracy.summary.specWinnerSimilarity-->0.993<!--/mdeval-->.
-- The composed **`marked-github`** pipeline (marked + highlight.js + GitHub alerts + footnotes + emoji + `rel="nofollow"`) tops the API set: adding GitHub's post-processing closes far more of the gap than any single engine can. Among raw engines, the reference-grade ones (<!--mdeval specLeaders-->`micromark`, `remark-rehype`, `comrak`, and `cmark-gfm`<!--/mdeval-->) cluster at the top and lead the GFM-spec set.
+- The composed **`marked-github`** pipeline (marked + highlight.js + GitHub alerts + footnotes + emoji + `rel="nofollow"`) tops the API set: adding GitHub's post-processing closes far more of the gap than any single engine can. Among raw engines, the reference-grade ones (<!--mdeval specLeaders-->`micromark`, `remark-rehype`, `comrak`, `markdown-rs`, and `cmark-gfm`<!--/mdeval-->) cluster at the top and lead the GFM-spec set.
 - On the spec set (pure GFM correctness, no GitHub chrome), those engines reach ≈0.99 mean similarity to the reference. `commonmark` collapses on tables/task lists (no GFM), and the tiny parsers (`snarkdown`, `nano-markdown`, `simple-markdown`) and `showdown` diverge the most.
 
 ### Speed
 
-- **Fastest:** <!--mdeval fastestLabel-->[`pulldown-cmark`](https://github.com/raphlinus/pulldown-cmark)<!--/mdeval-->. **Slowest:** <!--mdeval code(speed.summary.slowest)-->`remark-rehype`<!--/mdeval-->.
+- **Fastest:** <!--mdeval fastestLabel-->[`hoedown`](https://github.com/hoedown/node-hoedown)<!--/mdeval-->. **Slowest:** <!--mdeval code(speed.summary.slowest)-->`remark-rehype`<!--/mdeval-->.
 - **Native engines lead throughput**: the directly-bound Rust crates (`pulldown-cmark`, `comrak`), native C (`hoedown`, `cmark-gfm`), and the two [md4c](https://github.com/mity/md4c)-based engines: the WASM build `md4w` and the Zig port `md4x` (an N-API addon). The unified/micromark pipeline (`micromark`, `remark-rehype`) is slowest (trading speed for correctness), and `marked-github` pays for running syntax highlighting.
-- **`comrak` is a strong all-rounder:** reference-grade accuracy (matching `cmark-gfm` on every GFM-spec extension) at native Rust speed.
+- **`comrak` is a strong all-rounder:** the closest single engine to the GitHub API and reference-grade on the GFM spec, at native Rust speed. On the spec it matches `cmark-gfm` on every extension except task lists, where it adds GitHub's task-list classes that the spec's reference HTML does not have.
 
 ### Why no renderer is byte-identical to the API
 
-The residual gap to the GitHub API is almost entirely GitHub **post-processing that lives outside any markdown renderer**:
+The residual gap to the GitHub API is almost entirely GitHub **post-processing that most markdown renderers do not do**:
 
 - `rel="nofollow"` added to every link.
 - Server-side **syntax highlighting** of fenced code (`<span class="pl-*">`).
 - **Image proxying** through `camo.githubusercontent.com` + wrapping links.
-- **Alerts** (`> [!NOTE]`) rendered with injected octicon SVGs.
-- **`@mention`** hovercard links and **emoji** shortcode → Unicode substitution.
-- Task-list ARIA attributes (`aria-label`, `id`, `class="task-list-item-checkbox"`).
+- **Alerts** (`> [!NOTE]`) rendered with injected octicon SVGs. `comrak` renders the alert markup without the SVGs, and `pulldown-cmark` adds only a class to the `<blockquote>`.
+- **`@mention`** hovercard links and **emoji** shortcode → Unicode substitution (`comrak` substitutes emoji).
+- Task-list ARIA attributes (`aria-label`, `id`) and classes (`class="task-list-item-checkbox"`, which `comrak` also adds).
 - HTML sanitization (e.g. stripping `class` from raw `<div>`s) and the tagfilter.
-- HTML **comments stripped** as raw HTML, but kept literal inside code spans/blocks (with `class="notranslate"`), split by `|` in tables, and *unclosed* comments escaped as text. This `comments` category is the hardest: all renderers manage only 1/15 structural matches.
+- HTML **comments stripped** as raw HTML, but kept literal inside code spans/blocks (with `class="notranslate"`), split by `|` in tables, and *unclosed* comments escaped as text. This `comments` category is the hardest: no renderer gets more than 1/15 structural matches.
 
-For pure **GFM correctness**, <!--mdeval specLeaders-->`micromark`, `remark-rehype`, `comrak`, and `cmark-gfm`<!--/mdeval--> are effectively exact. To *visually* reproduce GitHub, any of them still needs a post-processing layer (highlighter, link/image rewriting, alert + emoji plugins), which is exactly what `marked-github` demonstrates.
+For pure **GFM correctness**, <!--mdeval specLeaders-->`micromark`, `remark-rehype`, `comrak`, `markdown-rs`, and `cmark-gfm`<!--/mdeval--> are effectively exact. To *visually* reproduce GitHub, any of them still needs a post-processing layer (highlighter, link/image rewriting, and, for most of them, alert and emoji plugins), which is exactly what `marked-github` demonstrates.
 
 ### Landscape notes
 

@@ -14,6 +14,15 @@ pub fn render(markdown: String) -> String {
     options.extension.autolink = true;
     options.extension.tagfilter = true;
     options.extension.footnotes = true;
+    // GitHub renders `> [!NOTE]` blockquotes as alert boxes.
+    options.extension.alerts = true;
+    // GitHub replaces emoji shortcodes such as `:smile:` with the emoji.
+    options.extension.shortcodes = true;
     options.render.r#unsafe = true;
+    // GitHub adds `contains-task-list` / `task-list-item` classes to task lists.
+    options.render.tasklist_classes = true;
+    // Match cmark-gfm's GitHub-specific output quirks (e.g. collapsing nested
+    // `****strong****`), as comrak's own `--gfm` CLI flag does.
+    options.render.gfm_quirks = true;
     markdown_to_html(&markdown, &options)
 }
