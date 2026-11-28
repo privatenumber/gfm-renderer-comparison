@@ -619,6 +619,24 @@ diff --git expected/emphasis-in-link.html markdown/emphasis-in-link.html
      link with
      <strong>
        bold
+diff --git expected/entity-in-link-destination.html markdown/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ markdown/entity-in-link-destination.html
+@@ -1,11 +1,11 @@
+ <p>
+-  <a href="a#b">
++  <a href="a&#35;b">
+     a
+   </a>
+-  <a href="caf%C3%A9.pdf">
++  <a href="caf&eacute;.pdf">
+     b
+   </a>
+-  <a href="a?q=&">
++  <a href="a?q=\&amp;">
+     c
+   </a>
+ </p>
 diff --git expected/escaped-pipe-outside-table.html markdown/escaped-pipe-outside-table.html
 --- expected/escaped-pipe-outside-table.html
 +++ markdown/escaped-pipe-outside-table.html
@@ -681,6 +699,28 @@ diff --git expected/link-with-parens-in-url.html markdown/link-with-parens-in-ur
      Wikipedia
    </a>
    article.
+diff --git expected/list-item-only-reference-definition.html markdown/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ markdown/list-item-only-reference-definition.html
+@@ -1,8 +1,12 @@
+ <ul>
+-  <li />
++  <li>
++    <p>
++      [r]: /u
++    </p>
++    <p>
++      <a href="u">
++        y
++      </a>
++    </p>
++  </li>
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
+-    [y](u)
+-  </code>
+-</pre>
 diff --git expected/list-with-blockquote.html markdown/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ markdown/list-with-blockquote.html
@@ -957,6 +997,49 @@ diff --git expected/table-basic.html markdown/table-basic.html
 -</markdown-accessiblity-table>
 +<p>
 +  | Fruit | Color | | ----- | ----- | | Apple | Red | | Lime | Green |
++</p>
+diff --git expected/table-escaped-pipe-in-code-and-link.html markdown/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ markdown/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,11 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<p>
++  | a | b | | - | - | |
++  <code>
++    x\|y
++  </code>
++  |
++  <a href="a\|b.pdf">
++    l
++  </a>
++  |
 +</p>
 diff --git expected/table-escaped-pipe.html markdown/table-escaped-pipe.html
 --- expected/table-escaped-pipe.html

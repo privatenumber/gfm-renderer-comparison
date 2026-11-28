@@ -868,6 +868,30 @@ diff --git expected/emphasis-in-link.html snarkdown/emphasis-in-link.html
 +  </em>
 +</a>
 +text.
+diff --git expected/entity-in-link-destination.html snarkdown/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ snarkdown/entity-in-link-destination.html
+@@ -1,11 +1,9 @@
+-<p>
+-  <a href="a#b">
+-    a
+-  </a>
+-  <a href="caf%C3%A9.pdf">
+-    b
+-  </a>
+-  <a href="a?q=&">
+-    c
+-  </a>
+-</p>
++<a href="a#b">
++  a
++</a>
++<a href="café.pdf">
++  b
++</a>
++<a href="a?q=\&">
++  c
++</a>
 diff --git expected/escaped-pipe-outside-table.html snarkdown/escaped-pipe-outside-table.html
 --- expected/escaped-pipe-outside-table.html
 +++ snarkdown/escaped-pipe-outside-table.html
@@ -939,6 +963,20 @@ diff --git expected/link-with-parens-in-url.html snarkdown/link-with-parens-in-u
 +  Wikipedia
 +</a>
 +) article.
+diff --git expected/list-item-only-reference-definition.html snarkdown/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ snarkdown/list-item-only-reference-definition.html
+@@ -1,8 +1,8 @@
+ <ul>
+   <li />
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
++<pre class="code poetry">
++  <code>
+     [y](u)
+   </code>
+ </pre>
 diff --git expected/list-with-blockquote.html snarkdown/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ snarkdown/list-with-blockquote.html
@@ -1326,6 +1364,47 @@ diff --git expected/table-basic.html snarkdown/table-basic.html
 -  </table>
 -</markdown-accessiblity-table>
 +| Fruit | Color | | ----- | ----- | | Apple | Red | | Lime | Green |
+diff --git expected/table-escaped-pipe-in-code-and-link.html snarkdown/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ snarkdown/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,9 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++| a | b | | - | - | |
++<code>
++  x\|y
++</code>
++|
++<a href="a\|b.pdf">
++  l
++</a>
++|
 diff --git expected/table-escaped-pipe.html snarkdown/table-escaped-pipe.html
 --- expected/table-escaped-pipe.html
 +++ snarkdown/table-escaped-pipe.html
@@ -1520,6 +1599,17 @@ diff --git expected/tasklist-nested.html snarkdown/tasklist-nested.html
 +<a href="undefined">
 +</a>
 +Child todo
+diff --git expected/tasklist-reference-label.html snarkdown/tasklist-reference-label.html
+--- expected/tasklist-reference-label.html
++++ snarkdown/tasklist-reference-label.html
+@@ -1,6 +1,6 @@
+ <ul>
+   <li>
+-    <a href="/url">
++    <a href="undefined">
+       x
+     </a>
+     item
 diff --git expected/tasklist-with-formatting.html snarkdown/tasklist-with-formatting.html
 --- expected/tasklist-with-formatting.html
 +++ snarkdown/tasklist-with-formatting.html

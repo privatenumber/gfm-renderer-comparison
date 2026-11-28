@@ -652,6 +652,20 @@ diff --git expected/link-with-parens-in-url.html comrak/link-with-parens-in-url.
      Wikipedia
    </a>
    article.
+diff --git expected/list-item-only-reference-definition.html comrak/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ comrak/list-item-only-reference-definition.html
+@@ -1,8 +1,8 @@
+ <ul>
+   <li />
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
++<pre>
++  <code>
+     [y](u)
+   </code>
+ </pre>
 diff --git expected/list-with-blockquote.html comrak/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ comrak/list-with-blockquote.html
@@ -905,6 +919,64 @@ diff --git expected/table-basic.html comrak/table-basic.html
 +      </td>
 +      <td>
 +        Green
++      </td>
++    </tr>
++  </tbody>
++</table>
+diff --git expected/table-escaped-pipe-in-code-and-link.html comrak/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ comrak/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,26 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<table>
++  <thead>
++    <tr>
++      <th>
++        a
++      </th>
++      <th>
++        b
++      </th>
++    </tr>
++  </thead>
++  <tbody>
++    <tr>
++      <td>
++        <code>
++          x|y
++        </code>
++      </td>
++      <td>
++        <a href="a%7Cb.pdf">
++          l
++        </a>
 +      </td>
 +    </tr>
 +  </tbody>

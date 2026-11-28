@@ -733,6 +733,18 @@ diff --git expected/emphasis-in-link.html micro-down/emphasis-in-link.html
    </a>
    text.
  </p>
+diff --git expected/entity-in-link-destination.html micro-down/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ micro-down/entity-in-link-destination.html
+@@ -2,7 +2,7 @@
+   <a href="a#b">
+     a
+   </a>
+-  <a href="caf%C3%A9.pdf">
++  <a href="café.pdf">
+     b
+   </a>
+   <a href="a?q=&">
 diff --git expected/html-inside-table.html micro-down/html-inside-table.html
 --- expected/html-inside-table.html
 +++ micro-down/html-inside-table.html
@@ -826,6 +838,26 @@ diff --git expected/link-with-parens-in-url.html micro-down/link-with-parens-in-
 -  article.
 +  ) article.
  </p>
+diff --git expected/list-item-only-reference-definition.html micro-down/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ micro-down/list-item-only-reference-definition.html
+@@ -1,8 +1,10 @@
+ <ul>
+-  <li />
++  <li>
++    [r]: /u
++  </li>
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
+-    [y](u)
+-  </code>
+-</pre>
++<p>
++  <a href="u">
++    y
++  </a>
++</p>
 diff --git expected/list-with-blockquote.html micro-down/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ micro-down/list-with-blockquote.html
@@ -1230,6 +1262,70 @@ diff --git expected/table-basic.html micro-down/table-basic.html
 +    </tr>
 +  </tbody>
 +</table>
+diff --git expected/table-escaped-pipe-in-code-and-link.html micro-down/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ micro-down/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,32 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<table>
++  <tbody>
++    <tr>
++      <td>
++        a
++      </td>
++      <td>
++        b
++      </td>
++    </tr>
++    <tr>
++      <td>
++        -
++      </td>
++      <td>
++        -
++      </td>
++    </tr>
++    <tr>
++      <td>
++        <code>
++          x|y
++        </code>
++      </td>
++      <td>
++        <a href="a|b.pdf">
++          l
++        </a>
++      </td>
++    </tr>
++  </tbody>
++</table>
 diff --git expected/table-escaped-pipe.html micro-down/table-escaped-pipe.html
 --- expected/table-escaped-pipe.html
 +++ micro-down/table-escaped-pipe.html
@@ -1536,6 +1632,22 @@ diff --git expected/tasklist-nested.html micro-down/tasklist-nested.html
        </li>
      </ul>
    </li>
+diff --git expected/tasklist-reference-label.html micro-down/tasklist-reference-label.html
+--- expected/tasklist-reference-label.html
++++ micro-down/tasklist-reference-label.html
+@@ -1,8 +1,8 @@
+ <ul>
+   <li>
+-    <a href="/url">
+-      x
+-    </a>
+-    item
++    [x] item
+   </li>
+ </ul>
++<p>
++  [x]: /url
++</p>
 diff --git expected/tasklist-with-formatting.html micro-down/tasklist-with-formatting.html
 --- expected/tasklist-with-formatting.html
 +++ micro-down/tasklist-with-formatting.html

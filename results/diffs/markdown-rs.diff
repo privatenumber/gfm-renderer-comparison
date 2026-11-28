@@ -579,6 +579,18 @@ diff --git expected/emphasis-in-link.html markdown-rs/emphasis-in-link.html
      link with
      <strong>
        bold
+diff --git expected/entity-in-link-destination.html markdown-rs/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ markdown-rs/entity-in-link-destination.html
+@@ -5,7 +5,7 @@
+   <a href="caf%C3%A9.pdf">
+     b
+   </a>
+-  <a href="a?q=&">
++  <a href="a?q=&amp;">
+     c
+   </a>
+ </p>
 diff --git expected/html-inside-table.html markdown-rs/html-inside-table.html
 --- expected/html-inside-table.html
 +++ markdown-rs/html-inside-table.html
@@ -660,6 +672,25 @@ diff --git expected/link-with-parens-in-url.html markdown-rs/link-with-parens-in
      Wikipedia
    </a>
    article.
+diff --git expected/list-item-only-reference-definition.html markdown-rs/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ markdown-rs/list-item-only-reference-definition.html
+@@ -1,8 +1,9 @@
+ <ul>
+-  <li />
++  <li>
++    <p>
++      <a href="u">
++        y
++      </a>
++    </p>
++  </li>
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
+-    [y](u)
+-  </code>
+-</pre>
 diff --git expected/list-with-blockquote.html markdown-rs/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ markdown-rs/list-with-blockquote.html
@@ -913,6 +944,64 @@ diff --git expected/table-basic.html markdown-rs/table-basic.html
 +      </td>
 +      <td>
 +        Green
++      </td>
++    </tr>
++  </tbody>
++</table>
+diff --git expected/table-escaped-pipe-in-code-and-link.html markdown-rs/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ markdown-rs/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,26 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<table>
++  <thead>
++    <tr>
++      <th>
++        a
++      </th>
++      <th>
++        b
++      </th>
++    </tr>
++  </thead>
++  <tbody>
++    <tr>
++      <td>
++        <code>
++          x|y
++        </code>
++      </td>
++      <td>
++        <a href="a%7Cb.pdf">
++          l
++        </a>
 +      </td>
 +    </tr>
 +  </tbody>
@@ -1181,6 +1270,19 @@ diff --git expected/tasklist-nested.html markdown-rs/tasklist-nested.html
          Child todo
        </li>
      </ul>
+diff --git expected/tasklist-reference-label.html markdown-rs/tasklist-reference-label.html
+--- expected/tasklist-reference-label.html
++++ markdown-rs/tasklist-reference-label.html
+@@ -1,8 +1,6 @@
+ <ul>
+   <li>
+-    <a href="/url">
+-      x
+-    </a>
++    <input checked disabled type="checkbox" />
+     item
+   </li>
+ </ul>
 diff --git expected/tasklist-with-formatting.html markdown-rs/tasklist-with-formatting.html
 --- expected/tasklist-with-formatting.html
 +++ markdown-rs/tasklist-with-formatting.html
