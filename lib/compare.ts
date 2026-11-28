@@ -7,39 +7,23 @@ import { fromHtml } from 'hast-util-from-html';
  * forces us to enumerate, up front, every difference we're willing to forgive
  * (and silently hides the ones we didn't anticipate).
  *
- * Instead we measure transparently at two tiers:
- *
- *   Tier 0 — raw byte-identical match (`exactMatch`): zero assumptions.
- *
- *   Tier 1 — structural token diff: parse both outputs to a HAST tree and
- *   flatten to an ordered token stream (open tags, individual attributes, text
- *   words, comments). An LCS diff aligns the streams and reports EVERY
- *   non-matching token, each tagged with a category (tag / attribute / text /
- *   comment). Nothing is filtered before measuring — differences are
- *   categorized AFTER, so surprises surface instead of disappearing.
+ * Instead both outputs are parsed to a HAST tree and flattened to an ordered
+ * token stream (open tags, individual attributes, text words, comments). The
+ * longest common subsequence (LCS) of the two streams gives the similarity, and
+ * equal streams count as a structural match.
  *
  * Parsing to HAST inherently ignores only things that are genuinely
- * insignificant in HTML: attribute order and insignificant whitespace, plus
- * boolean-attribute spelling (`disabled` === `disabled=""`). Those are reported
- * as a "whitespace" category when they do matter to text.
+ * insignificant in HTML: attribute order, boolean-attribute spelling
+ * (`disabled` === `disabled=""`), and whitespace that does not render.
+ * Whitespace inside `<pre>` renders, so it is compared exactly, except for a
+ * final newline that browsers do not show.
  */
 
-export type DiffCategory = 'tag' | 'attribute' | 'text' | 'comment';
-
-export type TokenDiff = {
-	op: 'added' | 'removed';
-	category: DiffCategory;
-	/** For attribute diffs, the attribute key (e.g. "a.rel") */
-	key?: string;
-	token: string;
-};
-
 export type Comparison = {
-	exactMatch: boolean;
+	/** 2 * LCS / (actual tokens + expected tokens): 1 = identical token streams. */
 	similarity: number;
-	diffs: TokenDiff[];
-	actualTokenCount: number;
-	expectedTokenCount: number;
+	/** The token streams are equal. */
+	structural: boolean;
 };
 
 type HastNode = {
@@ -50,7 +34,13 @@ type HastNode = {
 	children?: HastNode[];
 };
 
-const collapseWhitespace = (text: string) => text.replaceAll(/\s+/g, ' ').trim();
+// HTML collapses only ASCII whitespace. `\s` would also match U+00A0 (`&nbsp;`)
+// and U+3000, which render as visible spaces that do not collapse.
+const asciiWhitespace = /[ \t\n\f\r]+/g;
+const leadingWhitespace = /^[ \t\n\f\r]/;
+const trailingWhitespace = /[ \t\n\f\r]$/;
+
+const collapseWhitespace = (text: string) => text.replaceAll(asciiWhitespace, ' ').replace(/^ | $/g, '');
 
 const serializeAttributeValue = (value: unknown): string => {
 	if (value === true) {
@@ -81,8 +71,39 @@ const blockTags = new Set([
 	'markdown-accessiblity-table',
 ]);
 
-// A whitespace marker, categorized as text (starts with '#').
+// A whitespace marker. Text tokens start with '#'.
 const spaceToken = '#␣';
+
+// Inside <pre>: each word with the exact whitespace before it, plus any
+// trailing whitespace run, so whitespace counts without adding tokens.
+const preTextPieces = /[ \t\n\f\r]*[^ \t\n\f\r]+|[ \t\n\f\r]+$/g;
+
+const lastTextNode = (node: HastNode): HastNode | undefined => {
+	if (node.type === 'text') {
+		return node;
+	}
+	const children = node.children ?? [];
+	for (let index = children.length - 1; index >= 0; index -= 1) {
+		const found = lastTextNode(children[index]);
+		if (found) {
+			return found;
+		}
+	}
+	return undefined;
+};
+
+/**
+ * A browser does not render a final newline after content in a `<pre>`: `a`
+ * and `a\n` are both one line, but `\n` and `a\n\n` add a line each. Ending
+ * non-empty content with `\n` gives the two forms of the same rendering one
+ * spelling and keeps every other newline significant.
+ */
+const terminatePreText = (pre: HastNode) => {
+	const text = lastTextNode(pre);
+	if (text?.value && !text.value.endsWith('\n')) {
+		text.value += '\n';
+	}
+};
 
 /**
  * Flattens a HAST tree into an ordered stream of comparison tokens.
@@ -97,6 +118,10 @@ const spaceToken = '#␣';
  * block boundaries (so newlines/indentation between block tags collapse away, and
  * leading/trailing space inside a block is dropped). Runs collapse to one space;
  * intra-text spacing is captured implicitly by word-token separation.
+ *
+ * Inside `<pre>`, whitespace renders as written, so nothing collapses: each
+ * token is a word with the exact whitespace before it (`#\n  b`). The only
+ * normalization is the final newline (see `terminatePreText`).
  */
 export const tokenize = (html: string): string[] => {
 	const tree = fromHtml(html, { fragment: true }) as HastNode;
@@ -104,6 +129,7 @@ export const tokenize = (html: string): string[] => {
 
 	let pendingSpace = false; // whitespace seen but not yet committed
 	let atBlockEdge = true; // suppress whitespace at the start/end of a block
+	let preDepth = 0; // > 0 while inside a <pre>
 
 	const commitSpace = () => {
 		if (pendingSpace && !atBlockEdge) {
@@ -152,7 +178,14 @@ export const tokenize = (html: string): string[] => {
 				if (!isBlock) {
 					atBlockEdge = false;
 				}
+				if (tag === 'pre') {
+					terminatePreText(node);
+					preDepth += 1;
+				}
 				node.children?.forEach(walk);
+				if (tag === 'pre') {
+					preDepth -= 1;
+				}
 				tokens.push(`${tag}>`);
 				if (isBlock) {
 					pendingSpace = false;
@@ -164,14 +197,20 @@ export const tokenize = (html: string): string[] => {
 			}
 			case 'text': {
 				const raw = node.value ?? '';
+				if (preDepth > 0) {
+					for (const [piece] of raw.matchAll(preTextPieces)) {
+						tokens.push(`#${piece}`);
+					}
+					break;
+				}
 				const collapsed = collapseWhitespace(raw);
 				if (!collapsed) {
-					if (/\s/.test(raw)) {
+					if (raw) {
 						pendingSpace = true;
 					}
 					break;
 				}
-				if (/^\s/.test(raw)) {
+				if (leadingWhitespace.test(raw)) {
 					pendingSpace = true;
 				}
 				const words = collapsed.split(' ');
@@ -182,13 +221,14 @@ export const tokenize = (html: string): string[] => {
 					tokens.push(`#${words[index]}`);
 					atBlockEdge = false;
 				}
-				if (/\s$/.test(raw)) {
+				if (trailingWhitespace.test(raw)) {
 					pendingSpace = true;
 				}
 				break;
 			}
 			case 'comment': {
-				tokens.push(`!${collapseWhitespace(node.value ?? '')}`);
+				const value = node.value ?? '';
+				tokens.push(`!${preDepth > 0 ? value : collapseWhitespace(value)}`);
 				break;
 			}
 			default: // doctype, etc. — ignore
@@ -200,91 +240,68 @@ export const tokenize = (html: string): string[] => {
 	return tokens;
 };
 
-const categorize = (token: string): { category: DiffCategory; key?: string } => {
-	if (token.startsWith('@')) {
-		const key = token.slice(1, token.indexOf('='));
-		return { category: 'attribute', key };
-	}
-	if (token.startsWith('#')) {
-		return { category: 'text' };
-	}
-	if (token.startsWith('!')) {
-		return { category: 'comment' };
-	}
-	return { category: 'tag' };
-};
-
 /**
- * Standard LCS dynamic-programming table, then backtrace to produce the
- * added/removed token list (a minimal edit script ordering).
+ * Length of the longest common subsequence of two token streams. The common
+ * prefix and suffix are matched directly, and the rest uses the standard
+ * dynamic program with two rows of the shorter side: O(n * m) time and
+ * O(min(n, m)) memory. A full (n + 1) * (m + 1) table runs out of memory on
+ * documents of about 80 KB. See notes/gfm-renderer-comparison/scoring.md.
  */
-const diffTokens = (expected: string[], actual: string[]): { lcs: number; diffs: TokenDiff[] } => {
-	const rows = expected.length;
-	const cols = actual.length;
-	const table: number[][] = Array.from({ length: rows + 1 }, () => new Array<number>(cols + 1).fill(0));
+const lcsLength = (a: string[], b: string[]): number => {
+	let start = 0;
+	while (start < a.length && start < b.length && a[start] === b[start]) {
+		start += 1;
+	}
+	let endA = a.length;
+	let endB = b.length;
+	while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
+		endA -= 1;
+		endB -= 1;
+	}
+	const matched = start + (a.length - endA);
 
-	for (let i = rows - 1; i >= 0; i -= 1) {
-		for (let j = cols - 1; j >= 0; j -= 1) {
-			table[i][j] = (
-				expected[i] === actual[j]
-					? table[i + 1][j + 1] + 1
-					: Math.max(table[i + 1][j], table[i][j + 1])
-			);
+	const middleA = a.slice(start, endA);
+	const middleB = b.slice(start, endB);
+	const [outer, inner] = middleA.length >= middleB.length ? [middleA, middleB] : [middleB, middleA];
+
+	let previous = new Int32Array(inner.length + 1);
+	let current = new Int32Array(inner.length + 1);
+	for (const token of outer) {
+		for (let j = 1; j <= inner.length; j += 1) {
+			current[j] = token === inner[j - 1]
+				? previous[j - 1] + 1
+				: Math.max(previous[j], current[j - 1]);
 		}
+		[previous, current] = [current, previous];
 	}
 
-	const diffs: TokenDiff[] = [];
-	let i = 0;
-	let j = 0;
-	while (i < rows && j < cols) {
-		if (expected[i] === actual[j]) {
-			i += 1;
-			j += 1;
-		} else if (table[i + 1][j] >= table[i][j + 1]) {
-			diffs.push({ op: 'removed', token: expected[i], ...categorize(expected[i]) });
-			i += 1;
-		} else {
-			diffs.push({ op: 'added', token: actual[j], ...categorize(actual[j]) });
-			j += 1;
-		}
-	}
-	while (i < rows) {
-		diffs.push({ op: 'removed', token: expected[i], ...categorize(expected[i]) });
-		i += 1;
-	}
-	while (j < cols) {
-		diffs.push({ op: 'added', token: actual[j], ...categorize(actual[j]) });
-		j += 1;
-	}
-
-	return { lcs: table[0][0], diffs };
+	return matched + previous[inner.length];
 };
 
 /**
  * Compares a renderer's output (`actual`) against ground-truth HTML (`expected`).
- * `similarity` is the Sørensen–Dice coefficient over the LCS of token streams
- * (1 = structurally identical, 0 = nothing in common).
+ * `similarity` is 2 * LCS / (n + m) over the two token streams: an
+ * order-sensitive ratio, the formula of Python's
+ * `difflib.SequenceMatcher.ratio()` with an exact LCS (1 = identical, 0 =
+ * nothing in common).
+ *
+ * Both inputs are trimmed at the end first. Most engines end their output with
+ * `\n` and the references do not. When the input ends inside an unclosed inline
+ * element, such as `<p><a href="x"></p>`, the HTML parser reconstructs that
+ * element for the trailing text node, so the `\n` alone changes the tree.
  */
 export const compare = (actual: string, expected: string): Comparison => {
-	const exactMatch = actual === expected;
-	const expectedTokens = tokenize(expected);
-	const actualTokens = tokenize(actual);
+	const expectedTokens = tokenize(expected.trimEnd());
+	const actualTokens = tokenize(actual.trimEnd());
 
 	const total = expectedTokens.length + actualTokens.length;
 	if (total === 0) {
-		return {
-			exactMatch, similarity: 1, diffs: [], actualTokenCount: 0, expectedTokenCount: 0,
-		};
+		return { similarity: 1, structural: true };
 	}
 
-	const { lcs, diffs } = diffTokens(expectedTokens, actualTokens);
-	const similarity = (2 * lcs) / total;
-
+	const lcs = lcsLength(expectedTokens, actualTokens);
 	return {
-		exactMatch,
-		similarity,
-		diffs,
-		actualTokenCount: actualTokens.length,
-		expectedTokenCount: expectedTokens.length,
+		similarity: (2 * lcs) / total,
+		structural: lcs === expectedTokens.length && lcs === actualTokens.length,
 	};
 };

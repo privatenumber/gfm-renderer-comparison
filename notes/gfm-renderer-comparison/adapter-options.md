@@ -13,9 +13,9 @@
 
 | Renderer | Option | Why |
 | - | - | - |
-| markdown-rs | `allow_dangerous_html: true` | `Options::gfm()` escapes raw HTML. The adapter's comment said it passed raw HTML through. Spec structural matches went from 582 to 649 of 672. |
+| markdown-rs | `allow_dangerous_html: true` | `Options::gfm()` escapes raw HTML. The adapter's comment said it passed raw HTML through. Spec structural matches went from 582 to 649 of 672, measured before the scoring changes in [scoring.md](./scoring.md). |
 | md4w | `PERMISSIVE_EMAIL_AUTO_LINKS` | The GFM autolink extension links email addresses. |
-| comrak | `alerts`, `shortcodes`, `tasklist_classes`, `gfm_quirks` | GitHub renders alerts and emoji, adds task-list classes, and runs cmark-gfm, whose quirks `gfm_quirks` copies. `tasklist_classes` lowers spec examples 279 and 280 from 1.000 to 0.884. |
+| comrak | `alerts`, `shortcodes`, `tasklist_classes`, `gfm_quirks` | GitHub renders alerts and emoji, adds task-list classes, and runs cmark-gfm, whose quirks `gfm_quirks` copies. `tasklist_classes` lowered spec examples 279 and 280 from 1.000 to 0.884. Both are tagged `disabled` upstream and are no longer scored (see [scoring.md](./scoring.md#spec-example-selection)), so the option no longer costs any spec score. |
 | showdown | `noHeaderId`, `tablesHeaderId: false`, `ellipsis: false`, `encodeEmails: false`, `simpleLineBreaks: false` | Its `github` flavor adds table-header ids and `<br>` for soft breaks. showdown's defaults add heading ids, smart ellipses, and entity-encoded email links. GitHub's HTML has none of these, and this project's rule excludes `<br>` for soft breaks. |
 | pulldown-cmark | no `ENABLE_HEADING_ATTRIBUTES` | GitHub renders `# a {#id}` braces literally. |
 | hoedown | `HOEDOWN_EXT_SPACE_HEADERS` | CommonMark and GFM require a space after `#`. |

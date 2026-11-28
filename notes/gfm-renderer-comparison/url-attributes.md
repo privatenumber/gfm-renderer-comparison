@@ -4,7 +4,7 @@
 
 ## Decision
 
-Keep the literal comparison. Do not normalize URLs before the diff, and do not add a separate diff category for URL serialization.
+Keep the literal comparison. Do not normalize URLs before the comparison, and do not add a separate difference category for URL serialization.
 
 The case that raised the question is [`edge/entity-in-link-destination`](../../corpus/edge/entity-in-link-destination.md) ([#5](https://github.com/privatenumber/gfm-renderer-comparison/issues/5)). For `[b](caf&eacute;.pdf)`, GitHub writes `href="caf%C3%A9.pdf"`. Several renderers, including marked and md4w, write `href="caf&eacute;.pdf"`, which decodes to `café.pdf`.
 
@@ -25,11 +25,11 @@ A correct equality test exists. The [WHATWG URL Standard, section 4.6](https://u
 
 The category is not added because nothing would read it:
 
-- **No reader of categories today.** `compare()` tags each diff as `tag`, `attribute`, `text`, or `comment`, but no report reads those tags. The README tables use `similarity` and `diffs.length`, and [`scripts/diff-renderers.ts`](../../scripts/diff-renderers.ts) writes its own line diffs.
+- **No reader of categories.** `compare()` used to tag each differing token as `tag`, `attribute`, `text`, or `comment`, but no report read those tags, so they were removed ([scoring.md](./scoring.md#metric)). `compare()` now returns only `similarity` and `structural`, and [`scripts/diff-renderers.ts`](../../scripts/diff-renderers.ts) writes its own line diffs.
 - **Too few cases to label.** A measurement on Sat Nov 28 2026, taken before `edge/entity-in-link-destination` was added, found no URL-serialization-only difference in the 108 GitHub API cases, and 0 to 5 per renderer in the 672 GFM spec examples. That case adds one such difference for each renderer that writes `café.pdf`. The largest effect on mean similarity was 0.0014. The method: pair a removed and an added `href` or `src` token, then compare their WHATWG serializations against a fixed base.
 - **Runtime-dependent results.** The label would depend on the runtime's URL implementation. A new Node.js version could change the results without a code change.
 
 ## When to re-evaluate
 
-- A report starts to show diff categories, such as a per-category breakdown of differences.
+- A report starts to need difference categories, such as a per-category breakdown of differences. That needs a token diff beside `compare()` first.
 - URL-serialization-only differences become common in the GitHub API corpus, so that they move a ranking.

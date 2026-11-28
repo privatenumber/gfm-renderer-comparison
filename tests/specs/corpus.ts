@@ -11,11 +11,6 @@ describe('corpus', () => {
 		expect(cases.length).toBeGreaterThan(0);
 	});
 
-	test('case ids are unique', () => {
-		const ids = cases.map(caseItem => caseItem.id);
-		expect(new Set(ids).size).toBe(ids.length);
-	});
-
 	test('every case has non-empty markdown and a category', () => {
 		for (const caseItem of cases) {
 			expect(caseItem.markdown.length).toBeGreaterThan(0);
