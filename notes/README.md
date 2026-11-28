@@ -10,6 +10,7 @@ Each upstream folder owns that tool's behavior, implementation, configuration, a
 
 | Folder | Owns |
 | --- | --- |
+| [md4x/](./md4x/README.md) | md4x's behavior, adapter configuration, and how it differs from md4w |
 | [gfm-renderer-comparison/](./gfm-renderer-comparison/README.md) | Project policy, integration, and cross-tool synthesis |
 
 ## Evidence
