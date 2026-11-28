@@ -8,14 +8,18 @@ import spawn from 'nano-spawn';
 
 import { renderers } from '../lib/renderers/index.ts';
 import { loadCases } from '../lib/corpus.ts';
+import { compare } from '../lib/compare.ts';
+import { renderOrEmpty } from '../lib/report/accuracy.ts';
 
 /**
  * Writes one `results/diffs/<renderer>.diff` per renderer: a unified diff of the
  * renderer's HTML against GitHub's `/markdown` output, for every fixture case
- * that differs. Both sides are pretty-printed to a canonical one-node-per-line
- * form (sorted attributes, collapsed insignificant whitespace, normalized
- * boolean attrs and self-closing) so the diff surfaces real structural/content
- * divergences rather than formatting noise.
+ * that `compare()` does not count as a structural match, so the diffs show
+ * exactly the cases the README tables count as different. Both sides are
+ * pretty-printed to a canonical one-node-per-line form (sorted attributes,
+ * collapsed whitespace, normalized boolean attrs and self-closing) for display
+ * only; that form can hide a difference that `compare()` counts, such as
+ * whitespace inside `<pre>`.
  *
  * `.diff` files render with red/green highlighting on GitHub. Run `pnpm diffs`.
  */
@@ -106,15 +110,16 @@ await fs.mkdir(diffsDirectory, { recursive: true });
 const cases = await loadCases();
 // Pre-read + pre-format every expected file once (each is compared against every
 // renderer), concurrently and keyed by case.
-const expectedPretty = new Map(
-	await Promise.all(cases.map(async fixtureCase => [
-		fixtureCase,
-		prettyHtml(await fs.readFile(
+const expected = new Map(
+	await Promise.all(cases.map(async (fixtureCase) => {
+		const html = await fs.readFile(
 			new URL(`../corpus/${fixtureCase.category}/${fixtureCase.id}.html`, import.meta.url),
 			'utf8',
-		)),
-	] as const)),
+		);
+		return [fixtureCase, { html, pretty: prettyHtml(html) }] as const;
+	})),
 );
+
 
 // Diff every renderer concurrently. Each task uses its own temp-file pair (keyed
 // by renderer name) so parallel `diff` invocations never collide; the written
@@ -125,14 +130,14 @@ const summary = await Promise.all(renderers.map(async (renderer) => {
 	const sections: string[] = [];
 
 	for (const fixtureCase of cases) {
-		const expected = expectedPretty.get(fixtureCase)!;
-		const actual = prettyHtml(renderer.render(fixtureCase.markdown));
-		if (expected === actual) {
-			continue; // structurally identical — nothing to show
+		const { html, pretty } = expected.get(fixtureCase)!;
+		const output = renderOrEmpty(renderer, fixtureCase.markdown);
+		if (compare(output, html).structural) {
+			continue;
 		}
 
-		await fs.writeFile(tmpExpected, expected);
-		await fs.writeFile(tmpActual, actual);
+		await fs.writeFile(tmpExpected, pretty);
+		await fs.writeFile(tmpActual, prettyHtml(output));
 
 		// Label the sides descriptively: GitHub's output vs this renderer's.
 		const expectedLabel = `expected/${fixtureCase.id}.html`;
