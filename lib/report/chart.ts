@@ -117,11 +117,9 @@ const chartUrl = (
  * the fragment.
  * See notes/gfm-renderer-comparison/readme-charts.md
  */
-export const buildBarChart = (input: BarChartInput) => {
-	const lightUrl = chartUrl(input, 'light');
-	const darkUrl = chartUrl(input, 'dark');
-	return [
-		`<a href="${lightUrl}#gh-light-mode-only"><img alt="${input.title}" src="${lightUrl}"></a>`,
-		`<a href="${darkUrl}#gh-dark-mode-only"><img alt="${input.title}" src="${darkUrl}"></a>`,
-	].join('\n');
-};
+export const buildBarChart = (input: BarChartInput) => (['light', 'dark'] as const)
+	.map((mode) => {
+		const url = chartUrl(input, mode);
+		return `<a href="${url}#gh-${mode}-mode-only"><img alt="${input.title}" src="${url}"></a>`;
+	})
+	.join('\n');
