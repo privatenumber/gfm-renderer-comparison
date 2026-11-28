@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'manten';
 
-import { compare } from '../../lib/compare.ts';
+import { compare, tokenize } from '../../lib/compare.ts';
 
 describe('compare', () => {
 	test('identical HTML is a structural match with similarity 1', () => {
@@ -17,6 +17,13 @@ describe('compare', () => {
 	test('insignificant whitespace between block tags is ignored', () => {
 		const result = compare('<ul>\n<li>a</li>\n</ul>', '<ul><li>a</li></ul>');
 		expect(result).toStrictEqual({ similarity: 1, structural: true });
+	});
+
+	test('only trailing ASCII whitespace is trimmed', () => {
+		expect(compare('<p>a</p> ', '<p>a</p>')).toStrictEqual({ similarity: 1, structural: true });
+
+		// A trailing non-breaking space is visible text, not trimmable whitespace.
+		expect(compare('<p>a</p>\u00A0', '<p>a</p>').structural).toBe(false);
 	});
 
 	test('a trailing newline after an unclosed inline element is ignored', () => {
@@ -84,6 +91,15 @@ describe('compare', () => {
 
 		const same = compare('<pre><code>a\tb\n</code></pre>', '<pre><code>a\tb\n</code></pre>');
 		expect(same).toStrictEqual({ similarity: 1, structural: true });
+	});
+
+	test('<pre> whitespace is carried across element boundaries', () => {
+		// Highlighted code splits words and spaces into separate text nodes; the
+		// text tokens must not depend on where those nodes split.
+		const textTokens = (html: string) => tokenize(html).filter(token => token.startsWith('#'));
+		const highlighted = '<pre><code><span>const</span> <span>x</span> =\n  <span>1</span></code></pre>';
+		const plain = '<pre><code>const x =\n  1</code></pre>';
+		expect(textTokens(highlighted)).toStrictEqual(textTokens(plain));
 	});
 
 	test('only a final newline after <pre> content is insignificant', () => {

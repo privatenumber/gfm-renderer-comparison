@@ -40,6 +40,17 @@ const asciiWhitespace = /[ \t\n\f\r]+/g;
 const leadingWhitespace = /^[ \t\n\f\r]/;
 const trailingWhitespace = /[ \t\n\f\r]$/;
 
+// A loop, not /[ \t\n\f\r]+$/: that regex retries from every position of a
+// whitespace run that is not at the end, which is quadratic (100,000 spaces
+// before a final letter took 6 s in Node 26).
+const trimTrailingWhitespace = (text: string) => {
+	let end = text.length;
+	while (end > 0 && ' \t\n\f\r'.includes(text[end - 1])) {
+		end -= 1;
+	}
+	return text.slice(0, end);
+};
+
 const collapseWhitespace = (text: string) => text.replaceAll(asciiWhitespace, ' ').replace(/^ | $/g, '');
 
 const serializeAttributeValue = (value: unknown): string => {
@@ -74,9 +85,8 @@ const blockTags = new Set([
 // A whitespace marker. Text tokens start with '#'.
 const spaceToken = '#␣';
 
-// Inside <pre>: each word with the exact whitespace before it, plus any
-// trailing whitespace run, so whitespace counts without adding tokens.
-const preTextPieces = /[ \t\n\f\r]*[^ \t\n\f\r]+|[ \t\n\f\r]+$/g;
+// Inside <pre>: whitespace runs and words, in order.
+const preTextRuns = /[ \t\n\f\r]+|[^ \t\n\f\r]+/g;
 
 const lastTextNode = (node: HastNode): HastNode | undefined => {
 	if (node.type === 'text') {
@@ -120,7 +130,10 @@ const terminatePreText = (pre: HastNode) => {
  * intra-text spacing is captured implicitly by word-token separation.
  *
  * Inside `<pre>`, whitespace renders as written, so nothing collapses: each
- * token is a word with the exact whitespace before it (`#\n  b`). The only
+ * token is a word with the exact whitespace before it (`#\n  b`). That
+ * whitespace is carried across element boundaries, so highlighted code
+ * (`<span>a</span> <span>b</span>`) gives the same text tokens as plain
+ * `a b`. Whitespace left at `</pre>` becomes one trailing token. The only
  * normalization is the final newline (see `terminatePreText`).
  */
 export const tokenize = (html: string): string[] => {
@@ -130,6 +143,7 @@ export const tokenize = (html: string): string[] => {
 	let pendingSpace = false; // whitespace seen but not yet committed
 	let atBlockEdge = true; // suppress whitespace at the start/end of a block
 	let preDepth = 0; // > 0 while inside a <pre>
+	let preWhitespace = ''; // exact whitespace inside a <pre> not yet attached to a word
 
 	const commitSpace = () => {
 		if (pendingSpace && !atBlockEdge) {
@@ -185,6 +199,10 @@ export const tokenize = (html: string): string[] => {
 				node.children?.forEach(walk);
 				if (tag === 'pre') {
 					preDepth -= 1;
+					if (preDepth === 0 && preWhitespace) {
+						tokens.push(`#${preWhitespace}`);
+						preWhitespace = '';
+					}
 				}
 				tokens.push(`${tag}>`);
 				if (isBlock) {
@@ -198,8 +216,13 @@ export const tokenize = (html: string): string[] => {
 			case 'text': {
 				const raw = node.value ?? '';
 				if (preDepth > 0) {
-					for (const [piece] of raw.matchAll(preTextPieces)) {
-						tokens.push(`#${piece}`);
+					for (const [run] of raw.matchAll(preTextRuns)) {
+						if (leadingWhitespace.test(run)) {
+							preWhitespace += run;
+						} else {
+							tokens.push(`#${preWhitespace}${run}`);
+							preWhitespace = '';
+						}
 					}
 					break;
 				}
@@ -285,14 +308,14 @@ const lcsLength = (a: string[], b: string[]): number => {
  * `difflib.SequenceMatcher.ratio()` with an exact LCS (1 = identical, 0 =
  * nothing in common).
  *
- * Both inputs are trimmed at the end first. Most engines end their output with
- * `\n` and the references do not. When the input ends inside an unclosed inline
+ * Both inputs have trailing ASCII whitespace removed first. Most engines end
+ * their output with `\n` and the references do not. When the input ends inside an unclosed inline
  * element, such as `<p><a href="x"></p>`, the HTML parser reconstructs that
  * element for the trailing text node, so the `\n` alone changes the tree.
  */
 export const compare = (actual: string, expected: string): Comparison => {
-	const expectedTokens = tokenize(expected.trimEnd());
-	const actualTokens = tokenize(actual.trimEnd());
+	const expectedTokens = tokenize(trimTrailingWhitespace(expected));
+	const actualTokens = tokenize(trimTrailingWhitespace(actual));
 
 	const total = expectedTokens.length + actualTokens.length;
 	if (total === 0) {

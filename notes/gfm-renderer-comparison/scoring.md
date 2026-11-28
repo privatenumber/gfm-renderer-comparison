@@ -8,23 +8,23 @@ All measurements were taken on Sat Nov 28 2026 on an Apple M2 Max with Node.js 2
 
 | Renderer | API mean | API structural (of 114) | API rank | Spec mean | Spec structural | Spec rank |
 | - | - | - | - | - | - | - |
-| marked-github | 0.902 → 0.901 | 57 → 57 | 1 → 1 | 0.977 → 0.981 | 605/672 → 605/660 | 11 → 11 |
-| comrak | 0.889 → 0.890 | 49 → 49 | 2 → 2 | 0.991 → 1.000 | 648/672 → 660/660 | 3 → 1 |
+| marked-github | 0.902 → 0.902 | 57 → 57 | 1 → 1 | 0.977 → 0.982 | 605/672 → 605/660 | 11 → 10 |
+| comrak | 0.889 → 0.891 | 49 → 49 | 2 → 2 | 0.991 → 1.000 | 648/672 → 660/660 | 3 → 1 |
 | cmark-gfm | 0.869 → 0.870 | 47 → 47 | 3 → 3 | 0.986 → 0.996 | 638/672 → 649/660 | 8 → 2 |
-| micromark | 0.867 → 0.867 | 46 → 46 | 4 → 4 | 0.992 → 0.996 | 650/672 → 646/660 | 2 → 2 |
-| markdown-rs | 0.866 → 0.867 | 46 → 46 | 5 → 4 | 0.990 → 0.996 | 649/672 → 646/660 | 4 → 2 |
-| remark-rehype | 0.865 → 0.866 | 45 → 45 | 6 → 6 | 0.993 → 0.996 | 654/672 → 649/660 | 1 → 2 |
+| micromark | 0.867 → 0.868 | 46 → 46 | 4 → 4 | 0.992 → 0.996 | 650/672 → 646/660 | 2 → 2 |
+| markdown-rs | 0.866 → 0.867 | 46 → 46 | 5 → 5 | 0.990 → 0.996 | 649/672 → 646/660 | 4 → 2 |
+| remark-rehype | 0.865 → 0.867 | 45 → 45 | 6 → 5 | 0.993 → 0.996 | 654/672 → 649/660 | 1 → 2 |
 | marked | 0.856 → 0.857 | 45 → 45 | 7 → 7 | 0.982 → 0.986 | 628/672 → 627/660 | 9 → 9 |
-| md4x | 0.856 → 0.856 | 44 → 44 | 8 → 8 | 0.988 → 0.993 | 639/672 → 645/660 | 5 → 7 |
+| md4x | 0.856 → 0.857 | 44 → 44 | 8 → 7 | 0.988 → 0.993 | 639/672 → 645/660 | 5 → 7 |
 | markdown-it | 0.851 → 0.852 | 42 → 42 | 9 → 9 | 0.988 → 0.994 | 636/672 → 643/660 | 6 → 6 |
-| pulldown-cmark | 0.841 → 0.841 | 44 → 44 | 10 → 10 | 0.986 → 0.989 | 636/672 → 637/660 | 7 → 8 |
-| md4w | 0.835 → 0.836 | 39 → 39 | 11 → 11 | 0.960 → 0.965 | 589/672 → 595/660 | 12 → 12 |
-| showdown | 0.799 → 0.799 | 36 → 36 | 12 → 12 | 0.823 → 0.819 | 385/672 → 376/660 | 14 → 14 |
+| pulldown-cmark | 0.841 → 0.842 | 44 → 44 | 10 → 10 | 0.986 → 0.989 | 636/672 → 637/660 | 7 → 8 |
+| md4w | 0.835 → 0.837 | 39 → 39 | 11 → 11 | 0.960 → 0.965 | 589/672 → 595/660 | 12 → 12 |
+| showdown | 0.799 → 0.800 | 36 → 36 | 12 → 12 | 0.823 → 0.819 | 385/672 → 376/660 | 14 → 14 |
 | hoedown | 0.797 → 0.797 | 35 → 35 | 13 → 13 | 0.823 → 0.827 | 375/672 → 377/660 | 13 → 13 |
-| commonmark | 0.760 → 0.761 | 42 → 42 | 14 → 14 | 0.977 → 0.982 | 628/672 → 631/660 | 10 → 10 |
-| micro-down | 0.695 → 0.693 | 24 → 24 | 15 → 15 | 0.636 → 0.625 | 170/672 → 169/660 | 16 → 16 |
+| commonmark | 0.760 → 0.762 | 42 → 42 | 14 → 14 | 0.977 → 0.982 | 628/672 → 631/660 | 10 → 10 |
+| micro-down | 0.695 → 0.694 | 24 → 24 | 15 → 15 | 0.636 → 0.625 | 170/672 → 169/660 | 16 → 16 |
 | markdown | 0.654 → 0.643 | 23 → 23 | 16 → 16 | 0.735 → 0.730 | 276/672 → 271/660 | 15 → 15 |
-| simple-markdown | 0.636 → 0.632 | 5 → 5 | 17 → 17 | 0.461 → 0.456 | 51/672 → 45/660 | 19 → 19 |
+| simple-markdown | 0.636 → 0.633 | 5 → 5 | 17 → 17 | 0.461 → 0.456 | 51/672 → 45/660 | 19 → 19 |
 | nano-markdown | 0.628 → 0.623 | 18 → 18 | 18 → 18 | 0.586 → 0.575 | 141/672 → 137/660 | 17 → 17 |
 | snarkdown | 0.620 → 0.618 | 6 → 6 | 19 → 19 | 0.503 → 0.493 | 24/672 → 24/660 | 18 → 18 |
 
@@ -45,7 +45,7 @@ Step by step, spec structural counts for some renderers:
 
 ## Trailing whitespace
 
-**Decision:** `compare()` calls `trimEnd()` on both inputs before parsing.
+**Decision:** `compare()` removes trailing ASCII whitespace (`[ \t\n\f\r]`) from both inputs before parsing. It does not use `trimEnd()`, which also removes U+00A0, U+3000, and U+FEFF, which are visible text in HTML. The removal is a loop: `/[ \t\n\f\r]+$/` is quadratic on a long whitespace run that is not at the end (100,000 spaces before a letter took 6 s in Node 26).
 
 Most engines end their output with `\n`, and the spec's reference HTML does not. Before this change, 670 of comrak's 672 spec outputs ended in `\n`, as did 670 of cmark-gfm's, 640 of marked's, 62 of micromark's, and none of remark-rehype's.
 
@@ -90,13 +90,31 @@ Before, `collapseWhitespace` used `\s` everywhere. `\s` also matches U+00A0 (`&n
 - marked spec #103: `aaa\n aaa\naaa` became `aaa\n aaa\n  aaa`.
 - hoedown spec #102: `aaa\naaa\naaa` became `aaa\n  aaa\naaa`.
 
-Inside `<pre>`, each token is a word with the exact whitespace before it, such as `#\n  b`. Separate whitespace tokens were tried first. They added matched tokens to every code block, which raised the similarity of partly matching code: comrak's `commonmark/fenced-code-lang` went from 0.147 to 0.247 with no change in the output.
+Inside `<pre>`, each token is a word with the exact whitespace before it, such as `#\n  b`. That whitespace is carried across element boundaries: a whitespace-only text node produces no token, and its whitespace goes to the next word, even after a tag. Whitespace still waiting at `</pre>` becomes one trailing token. So highlighted code such as `<span>const</span> <span>x</span>` gives the same text tokens, `#const # x`, as plain `const x`. The test `<pre> whitespace is carried across element boundaries` locks this.
+
+Two alternatives were measured on `commonmark/fenced-code-lang`, a highlighted JavaScript block that no engine highlights the way GitHub does, so similarity there is mostly text overlap. The output is the same in every column:
+
+| Tokens inside `<pre>` | comrak | marked-github |
+| - | - | - |
+| Before: collapsed, each space its own `#␣` token | 0.147 | 0.483 |
+| Separate exact whitespace tokens | 0.247 | not measured |
+| Whitespace attached per text node | 0.114 | 0.432 |
+| Whitespace attached across nodes (chosen) | 0.182 | 0.463 |
+
+- Separate whitespace tokens add a matched token for every space, so partly matching code scores higher for spaces alone.
+- Attaching whitespace inside each text node made the tokens depend on where a highlighter splits nodes: GitHub's `<span>const</span> <span>x</span>` gave `#const`, `# `, `#x`, so `x` stopped matching plain `const x`.
+- Carrying whitespace across nodes removes that dependence. marked-github stays below its old 0.483 because the old score counted its spaces as separate matched tokens. Its remaining difference is real: marked-github writes `(x);` as one text node, where GitHub splits it into `(`, `x`, `)`, `;`.
+
+Across the corpus, this round (carrying whitespace across nodes, and the ASCII-only trim above) raised API means by at most 0.002 (comrak 0.890 to 0.891, remark-rehype 0.866 to 0.867) and changed no structural count. On the spec set it changed only marked-github's mean (0.981 to 0.982).
 
 Only the final newline is normalized, because browsers do not render it. Heights of `<pre>` elements in headless Chrome, 16px monospace font (19px per line): `a` 19, `a\n` 19, `a\n\n` 38, `a\n\n\n` 57, empty 0, `\n` 19. The line count is the number of `\n`, plus one when non-empty content does not end with `\n`. Ending non-empty content with `\n` keeps that count, so `a` matches `a\n`, and an empty block does not match `\n`. Without this rule, pulldown-cmark, which writes `bar</code>` where the reference writes `bar\n</code>`, lost 36 spec structural matches for a difference that does not render.
 
 Effect: 31 spec structural matches were lost across 7 renderers: marked-github 5, marked 6, showdown 6, hoedown 5, markdown 2, simple-markdown 6, and nano-markdown 1. All of them are visible differences except example #82 for showdown, hoedown, and markdown.
 
-**Known limit:** trailing spaces at the end of a line inside `<pre>` do not render, but they still count. In spec #82 the reference is `chunk1\n  \n  chunk2\n`. showdown, hoedown, and markdown write `chunk1\n\n  chunk2`, which renders the same, and fail only because of the two spaces on the blank line.
+**Known limits:** two kinds of `<pre>` whitespace do not render but still count. The normalization is not extended to them, because each affects one example.
+
+- **#82, trailing spaces on a line.** The reference is `chunk1\n  \n  chunk2\n`. showdown, hoedown, and markdown write `chunk1\n\n  chunk2`, which renders the same, and fail only because of the two spaces on the blank line.
+- **#118, a newline before a block inside `<pre>`.** The reference has `**Hello**,\n<p><em>world</em>.\n</pre></p>` inside a table cell. marked and marked-github write `**Hello**,<p>` without the `\n`. In headless Chrome (16px monospace, Sat Nov 28 2026) both render the same: the `<pre>` is 54px high, the `<p>` and `<em>` boxes have the same positions and sizes, and the cell is 92px high. Only `innerText` differs, by one `\n`.
 
 ## Metric
 
@@ -118,7 +136,7 @@ It mostly measured trailing newlines. On the old spec set, comrak and cmark-gfm 
 
 **Decision:** keep the per-case mean. Each case is one behavior, whatever its size.
 
-A token-weighted mean (sum of `2 * LCS` over the sum of `n + m`) would reorder the API set. Measured after this change: remark-rehype moves from 6th to 3rd (0.8695) and cmark-gfm from 3rd to 6th (0.8627). On the spec set it moves remark-rehype from 2nd to 5th. The weighted mean favors renderers that do well on long cases, so one long case could outweigh many short ones.
+A token-weighted mean (sum of `2 * LCS` over the sum of `n + m`) would reorder the API set. Measured after this change: remark-rehype moves from 6th to 3rd (0.8722) and cmark-gfm from 3rd to 6th (0.8654). On the spec set it moves remark-rehype from 2nd to 5th (0.9949). The weighted mean favors renderers that do well on long cases, so one long case could outweigh many short ones.
 
 ## Ranking
 

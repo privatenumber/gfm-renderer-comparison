@@ -9,6 +9,7 @@ import spawn from 'nano-spawn';
 import { renderers } from '../lib/renderers/index.ts';
 import { loadCases } from '../lib/corpus.ts';
 import { compare } from '../lib/compare.ts';
+import { renderOrEmpty } from '../lib/report/accuracy.ts';
 
 /**
  * Writes one `results/diffs/<renderer>.diff` per renderer: a unified diff of the
@@ -119,14 +120,6 @@ const expected = new Map(
 	})),
 );
 
-// Same as the accuracy report: a renderer that throws scores as empty output.
-const renderOrEmpty = (render: (markdown: string) => string, markdown: string) => {
-	try {
-		return render(markdown);
-	} catch {
-		return '';
-	}
-};
 
 // Diff every renderer concurrently. Each task uses its own temp-file pair (keyed
 // by renderer name) so parallel `diff` invocations never collide; the written
@@ -138,7 +131,7 @@ const summary = await Promise.all(renderers.map(async (renderer) => {
 
 	for (const fixtureCase of cases) {
 		const { html, pretty } = expected.get(fixtureCase)!;
-		const output = renderOrEmpty(renderer.render, fixtureCase.markdown);
+		const output = renderOrEmpty(renderer, fixtureCase.markdown);
 		if (compare(output, html).structural) {
 			continue;
 		}

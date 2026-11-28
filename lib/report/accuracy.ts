@@ -60,9 +60,12 @@ type Score = {
 const pct = (value: number, total: number) => `${((value / total) * 100).toFixed(1)}%`;
 const sim = (value: number) => value.toFixed(3);
 
-// A renderer that throws on an input produced no output for it, so it scores
-// as empty output instead of aborting the whole report.
-const renderOrEmpty = (renderer: Renderer, markdown: string) => {
+/**
+ * A renderer that throws on an input produced no output for it, so it scores
+ * as empty output instead of aborting the whole report. The diffs script uses
+ * it too, so the tables and the diffs count the same cases.
+ */
+export const renderOrEmpty = (renderer: Renderer, markdown: string) => {
 	try {
 		return renderer.render(markdown);
 	} catch {
