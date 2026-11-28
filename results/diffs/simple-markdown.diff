@@ -634,6 +634,15 @@ diff --git expected/nested-blockquote.html simple-markdown/nested-blockquote.htm
 +    Outer > Inner nested > quote
 +  </div>
  </blockquote>
+diff --git expected/no-smart-punctuation.html simple-markdown/no-smart-punctuation.html
+--- expected/no-smart-punctuation.html
++++ simple-markdown/no-smart-punctuation.html
+@@ -1,3 +1,3 @@
+-<p>
++<div class="paragraph">
+   Straight quotes "a" and 'b', an ellipsis ..., and dashes -- and --- stay literal.
+-</p>
++</div>
 diff --git expected/numeric-entity.html simple-markdown/numeric-entity.html
 --- expected/numeric-entity.html
 +++ simple-markdown/numeric-entity.html

@@ -631,6 +631,14 @@ diff --git expected/entity-in-link-destination.html md4w/entity-in-link-destinat
      b
    </a>
    <a href="a?q=&">
+diff --git expected/heading-attributes-literal.html md4w/heading-attributes-literal.html
+--- expected/heading-attributes-literal.html
++++ md4w/heading-attributes-literal.html
+@@ -1,3 +1,4 @@
+ <h1>
+   Title {#custom .cls}
++  <a aria-hidden="true" class="anchor" href="#title-custom-.cls" id="title-custom-.cls" />
+ </h1>
 diff --git expected/html-inside-table.html md4w/html-inside-table.html
 --- expected/html-inside-table.html
 +++ md4w/html-inside-table.html
