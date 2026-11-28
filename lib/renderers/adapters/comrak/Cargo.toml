@@ -4,7 +4,7 @@ version = "0.0.0"
 edition = "2021"
 publish = false
 
-# Build a C-compatible dynamic library; build.ts copies it to `binding.node`,
+# Build a C-compatible dynamic library; `pnpm build:native` copies it to `binding.node`,
 # which Node loads as an N-API addon.
 [lib]
 crate-type = ["cdylib"]

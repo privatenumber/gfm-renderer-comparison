@@ -1,5 +1,4 @@
 import fs from 'node:fs/promises';
-import { createRequire } from 'node:module';
 
 /** Where the package's version + links resolve: npm registry or crates.io. */
 export type Registry = 'npm' | 'crates';
@@ -27,30 +26,17 @@ type RendererDefinition = {
 	render: (markdown: string) => string;
 };
 
-const require = createRequire(import.meta.url);
-
+// Read the manifest straight from the top-level node_modules (pnpm symlinks
+// direct deps there). Works even when a package's `exports` map hides
+// ./package.json from module resolution (e.g. md4w).
 const versionOf = async (packageName: string): Promise<string> => {
-	// Read the manifest straight from the top-level node_modules (pnpm symlinks
-	// direct deps there). Works even when a package's `exports` map hides
-	// ./package.json from module resolution (e.g. md4w).
-	try {
-		const manifest = new URL(`../../node_modules/${packageName}/package.json`, import.meta.url);
-		return JSON.parse(await fs.readFile(manifest, 'utf8')).version as string;
-	} catch {
-		// Fallback: resolve via the module system.
-		try {
-			const packageJsonPath = require.resolve(`${packageName}/package.json`);
-			return JSON.parse(await fs.readFile(packageJsonPath, 'utf8')).version as string;
-		} catch {
-			return 'unknown';
-		}
-	}
+	const manifest = new URL(`../../node_modules/${packageName}/package.json`, import.meta.url);
+	return JSON.parse(await fs.readFile(manifest, 'utf8')).version as string;
 };
 
 /**
  * Defines a renderer adapter. Each file in `adapters/` default-exports one of
- * these (or `null` when an optional engine is unavailable). The version is
- * resolved from `packageName` (defaulting to `name`).
+ * these. The version is resolved from `packageName` (defaulting to `name`).
  */
 export const defineRenderer = async (definition: RendererDefinition): Promise<Renderer> => {
 	const packageName = definition.packageName ?? definition.name;
