@@ -619,6 +619,18 @@ diff --git expected/emphasis-in-link.html md4w/emphasis-in-link.html
      link with
      <strong>
        bold
+diff --git expected/entity-in-link-destination.html md4w/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ md4w/entity-in-link-destination.html
+@@ -2,7 +2,7 @@
+   <a href="a#b">
+     a
+   </a>
+-  <a href="caf%C3%A9.pdf">
++  <a href="café.pdf">
+     b
+   </a>
+   <a href="a?q=&">
 diff --git expected/html-inside-table.html md4w/html-inside-table.html
 --- expected/html-inside-table.html
 +++ md4w/html-inside-table.html
@@ -704,6 +716,20 @@ diff --git expected/link-with-parens-in-url.html md4w/link-with-parens-in-url.ht
      Wikipedia
    </a>
    article.
+diff --git expected/list-item-only-reference-definition.html md4w/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ md4w/list-item-only-reference-definition.html
+@@ -1,8 +1,8 @@
+ <ul>
+   <li />
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
++<pre>
++  <code>
+     [y](u)
+   </code>
+ </pre>
 diff --git expected/list-with-blockquote.html md4w/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ md4w/list-with-blockquote.html
@@ -970,6 +996,64 @@ diff --git expected/table-basic.html md4w/table-basic.html
 +      </td>
 +      <td>
 +        Green
++      </td>
++    </tr>
++  </tbody>
++</table>
+diff --git expected/table-escaped-pipe-in-code-and-link.html md4w/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ md4w/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,26 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<table>
++  <thead>
++    <tr>
++      <th>
++        a
++      </th>
++      <th>
++        b
++      </th>
++    </tr>
++  </thead>
++  <tbody>
++    <tr>
++      <td>
++        <code>
++          x\|y
++        </code>
++      </td>
++      <td>
++        <a href="a%7Cb.pdf">
++          l
++        </a>
 +      </td>
 +    </tr>
 +  </tbody>
@@ -1246,6 +1330,20 @@ diff --git expected/tasklist-nested.html md4w/tasklist-nested.html
          Child todo
        </li>
      </ul>
+diff --git expected/tasklist-reference-label.html md4w/tasklist-reference-label.html
+--- expected/tasklist-reference-label.html
++++ md4w/tasklist-reference-label.html
+@@ -1,8 +1,6 @@
+ <ul>
+-  <li>
+-    <a href="/url">
+-      x
+-    </a>
++  <li class="task-list-item">
++    <input checked class="task-list-item-checkbox" disabled type="checkbox" />
+     item
+   </li>
+ </ul>
 diff --git expected/tasklist-with-formatting.html md4w/tasklist-with-formatting.html
 --- expected/tasklist-with-formatting.html
 +++ md4w/tasklist-with-formatting.html

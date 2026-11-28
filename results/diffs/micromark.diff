@@ -567,6 +567,18 @@ diff --git expected/emphasis-in-link.html micromark/emphasis-in-link.html
      link with
      <strong>
        bold
+diff --git expected/entity-in-link-destination.html micromark/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ micromark/entity-in-link-destination.html
+@@ -5,7 +5,7 @@
+   <a href="caf%C3%A9.pdf">
+     b
+   </a>
+-  <a href="a?q=&">
++  <a href="a?q=&amp;">
+     c
+   </a>
+ </p>
 diff --git expected/html-inside-table.html micromark/html-inside-table.html
 --- expected/html-inside-table.html
 +++ micromark/html-inside-table.html
@@ -652,6 +664,25 @@ diff --git expected/link-with-parens-in-url.html micromark/link-with-parens-in-u
      Wikipedia
    </a>
    article.
+diff --git expected/list-item-only-reference-definition.html micromark/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ micromark/list-item-only-reference-definition.html
+@@ -1,8 +1,9 @@
+ <ul>
+-  <li />
++  <li>
++    <p>
++      <a href="u">
++        y
++      </a>
++    </p>
++  </li>
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
+-    [y](u)
+-  </code>
+-</pre>
 diff --git expected/list-with-blockquote.html micromark/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ micromark/list-with-blockquote.html
@@ -905,6 +936,64 @@ diff --git expected/table-basic.html micromark/table-basic.html
 +      </td>
 +      <td>
 +        Green
++      </td>
++    </tr>
++  </tbody>
++</table>
+diff --git expected/table-escaped-pipe-in-code-and-link.html micromark/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ micromark/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,26 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<table>
++  <thead>
++    <tr>
++      <th>
++        a
++      </th>
++      <th>
++        b
++      </th>
++    </tr>
++  </thead>
++  <tbody>
++    <tr>
++      <td>
++        <code>
++          x|y
++        </code>
++      </td>
++      <td>
++        <a href="a%7Cb.pdf">
++          l
++        </a>
 +      </td>
 +    </tr>
 +  </tbody>
@@ -1173,6 +1262,19 @@ diff --git expected/tasklist-nested.html micromark/tasklist-nested.html
          Child todo
        </li>
      </ul>
+diff --git expected/tasklist-reference-label.html micromark/tasklist-reference-label.html
+--- expected/tasklist-reference-label.html
++++ micromark/tasklist-reference-label.html
+@@ -1,8 +1,6 @@
+ <ul>
+   <li>
+-    <a href="/url">
+-      x
+-    </a>
++    <input checked disabled type="checkbox" />
+     item
+   </li>
+ </ul>
 diff --git expected/tasklist-with-formatting.html micromark/tasklist-with-formatting.html
 --- expected/tasklist-with-formatting.html
 +++ micromark/tasklist-with-formatting.html

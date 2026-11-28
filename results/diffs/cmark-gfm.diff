@@ -652,6 +652,20 @@ diff --git expected/link-with-parens-in-url.html cmark-gfm/link-with-parens-in-u
      Wikipedia
    </a>
    article.
+diff --git expected/list-item-only-reference-definition.html cmark-gfm/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ cmark-gfm/list-item-only-reference-definition.html
+@@ -1,8 +1,8 @@
+ <ul>
+   <li />
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
++<pre>
++  <code>
+     [y](u)
+   </code>
+ </pre>
 diff --git expected/list-with-blockquote.html cmark-gfm/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ cmark-gfm/list-with-blockquote.html
@@ -905,6 +919,64 @@ diff --git expected/table-basic.html cmark-gfm/table-basic.html
 +      </td>
 +      <td>
 +        Green
++      </td>
++    </tr>
++  </tbody>
++</table>
+diff --git expected/table-escaped-pipe-in-code-and-link.html cmark-gfm/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ cmark-gfm/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,26 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<table>
++  <thead>
++    <tr>
++      <th>
++        a
++      </th>
++      <th>
++        b
++      </th>
++    </tr>
++  </thead>
++  <tbody>
++    <tr>
++      <td>
++        <code>
++          x|y
++        </code>
++      </td>
++      <td>
++        <a href="a%7Cb.pdf">
++          l
++        </a>
 +      </td>
 +    </tr>
 +  </tbody>
@@ -1173,6 +1245,19 @@ diff --git expected/tasklist-nested.html cmark-gfm/tasklist-nested.html
          Child todo
        </li>
      </ul>
+diff --git expected/tasklist-reference-label.html cmark-gfm/tasklist-reference-label.html
+--- expected/tasklist-reference-label.html
++++ cmark-gfm/tasklist-reference-label.html
+@@ -1,8 +1,6 @@
+ <ul>
+   <li>
+-    <a href="/url">
+-      x
+-    </a>
++    <input checked disabled type="checkbox" />
+     item
+   </li>
+ </ul>
 diff --git expected/tasklist-with-formatting.html cmark-gfm/tasklist-with-formatting.html
 --- expected/tasklist-with-formatting.html
 +++ cmark-gfm/tasklist-with-formatting.html

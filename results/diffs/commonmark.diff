@@ -516,6 +516,18 @@ diff --git expected/emphasis-in-link.html commonmark/emphasis-in-link.html
      link with
      <strong>
        bold
+diff --git expected/entity-in-link-destination.html commonmark/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ commonmark/entity-in-link-destination.html
+@@ -5,7 +5,7 @@
+   <a href="caf%C3%A9.pdf">
+     b
+   </a>
+-  <a href="a?q=&">
++  <a href="a?q=&amp;">
+     c
+   </a>
+ </p>
 diff --git expected/html-inside-table.html commonmark/html-inside-table.html
 --- expected/html-inside-table.html
 +++ commonmark/html-inside-table.html
@@ -576,6 +588,25 @@ diff --git expected/link-with-parens-in-url.html commonmark/link-with-parens-in-
      Wikipedia
    </a>
    article.
+diff --git expected/list-item-only-reference-definition.html commonmark/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ commonmark/list-item-only-reference-definition.html
+@@ -1,8 +1,9 @@
+ <ul>
+-  <li />
++  <li>
++    <p>
++      <a href="u">
++        y
++      </a>
++    </p>
++  </li>
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
+-    [y](u)
+-  </code>
+-</pre>
 diff --git expected/list-with-blockquote.html commonmark/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ commonmark/list-with-blockquote.html
@@ -832,6 +863,49 @@ diff --git expected/table-basic.html commonmark/table-basic.html
 -</markdown-accessiblity-table>
 +<p>
 +  | Fruit | Color | | ----- | ----- | | Apple | Red | | Lime | Green |
++</p>
+diff --git expected/table-escaped-pipe-in-code-and-link.html commonmark/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ commonmark/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,11 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<p>
++  | a | b | | - | - | |
++  <code>
++    x\|y
++  </code>
++  |
++  <a href="a%7Cb.pdf">
++    l
++  </a>
++  |
 +</p>
 diff --git expected/table-escaped-pipe.html commonmark/table-escaped-pipe.html
 --- expected/table-escaped-pipe.html

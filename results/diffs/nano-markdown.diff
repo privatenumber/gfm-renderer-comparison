@@ -750,6 +750,22 @@ diff --git expected/emphasis-in-link.html nano-markdown/emphasis-in-link.html
 +  </i>
 +  ](https://example.com) text.
  </p>
+diff --git expected/entity-in-link-destination.html nano-markdown/entity-in-link-destination.html
+--- expected/entity-in-link-destination.html
++++ nano-markdown/entity-in-link-destination.html
+@@ -2,10 +2,10 @@
+   <a href="a#b">
+     a
+   </a>
+-  <a href="caf%C3%A9.pdf">
++  <a href="café.pdf">
+     b
+   </a>
+-  <a href="a?q=&">
++  <a href="a?q=\&">
+     c
+   </a>
+ </p>
 diff --git expected/escaped-pipe-outside-table.html nano-markdown/escaped-pipe-outside-table.html
 --- expected/escaped-pipe-outside-table.html
 +++ nano-markdown/escaped-pipe-outside-table.html
@@ -820,6 +836,23 @@ diff --git expected/link-with-parens-in-url.html nano-markdown/link-with-parens-
 -  article.
 +  ) article.
  </p>
+diff --git expected/list-item-only-reference-definition.html nano-markdown/list-item-only-reference-definition.html
+--- expected/list-item-only-reference-definition.html
++++ nano-markdown/list-item-only-reference-definition.html
+@@ -1,8 +1,10 @@
+ <ul>
+-  <li />
++  <li>
++    [r]: /u
++  </li>
+ </ul>
+-<pre class="notranslate">
+-  <code class="notranslate">
++<pre>
++  <code>
+     [y](u)
+   </code>
+ </pre>
 diff --git expected/list-with-blockquote.html nano-markdown/list-with-blockquote.html
 --- expected/list-with-blockquote.html
 +++ nano-markdown/list-with-blockquote.html
@@ -1108,6 +1141,45 @@ diff --git expected/table-basic.html nano-markdown/table-basic.html
 +<p>
 +  | Fruit | Color | | ----- | ----- | | Apple | Red | | Lime | Green |
 +</p>
+diff --git expected/table-escaped-pipe-in-code-and-link.html nano-markdown/table-escaped-pipe-in-code-and-link.html
+--- expected/table-escaped-pipe-in-code-and-link.html
++++ nano-markdown/table-escaped-pipe-in-code-and-link.html
+@@ -1,28 +1,7 @@
+-<markdown-accessiblity-table>
+-  <table role="table">
+-    <thead>
+-      <tr>
+-        <th>
+-          a
+-        </th>
+-        <th>
+-          b
+-        </th>
+-      </tr>
+-    </thead>
+-    <tbody>
+-      <tr>
+-        <td>
+-          <code class="notranslate">
+-            x|y
+-          </code>
+-        </td>
+-        <td>
+-          <a href="a%7Cb.pdf">
+-            l
+-          </a>
+-        </td>
+-      </tr>
+-    </tbody>
+-  </table>
+-</markdown-accessiblity-table>
++<p>
++  | a | b | | - | - | | `x\|y` |
++  <a href="a\|b.pdf">
++    l
++  </a>
++  |
++</p>
 diff --git expected/table-escaped-pipe.html nano-markdown/table-escaped-pipe.html
 --- expected/table-escaped-pipe.html
 +++ nano-markdown/table-escaped-pipe.html
@@ -1301,6 +1373,22 @@ diff --git expected/tasklist-nested.html nano-markdown/tasklist-nested.html
        </li>
      </ul>
    </li>
+diff --git expected/tasklist-reference-label.html nano-markdown/tasklist-reference-label.html
+--- expected/tasklist-reference-label.html
++++ nano-markdown/tasklist-reference-label.html
+@@ -1,8 +1,8 @@
+ <ul>
+   <li>
+-    <a href="/url">
+-      x
+-    </a>
+-    item
++    [x] item
+   </li>
+ </ul>
++<p>
++  [x]: /url
++</p>
 diff --git expected/tasklist-with-formatting.html nano-markdown/tasklist-with-formatting.html
 --- expected/tasklist-with-formatting.html
 +++ nano-markdown/tasklist-with-formatting.html
