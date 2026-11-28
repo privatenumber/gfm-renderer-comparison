@@ -62,7 +62,7 @@ Compares JavaScript GFM renderers against **GitHub's own markdown rendering** fo
 
 Each renderer is configured in its most GitHub-like mode (all GFM extensions on, raw HTML passed through, no smartypants, soft line breaks), then run against two ground-truth sets:
 
-1. **GitHub API**: `POST https://api.github.com/markdown` (`mode: gfm`, no repo context), cached beside each case as `corpus/<category>/<id>.html`. The real "render like a README" target, including GitHub's sanitization and post-processing.
+1. **GitHub API**: `POST https://api.github.com/markdown` (`mode: gfm`, no repo context), cached beside each case as `corpus/<category>/<id>.html`. This is GitHub's comment rendering, including its sanitization and post-processing. Its parse differs from how GitHub renders repository files, such as a README, in two comment behaviors: soft line breaks become `<br>`, and `@mentions` become links. The renderers here keep soft breaks, so the few soft-break cases cost every renderer the same. See [how the API set was chosen](notes/gfm-renderer-comparison/ground-truth.md).
 2. **[Official GFM spec](https://github.github.com/gfm/)**: the <!--mdeval accuracy.specTotal-->672<!--/mdeval--> cmark-gfm reference examples (`corpus/spec.json`), unsanitized and decoration-free.
 
 Outputs are compared with no lossy pre-normalization: each is parsed to an HTML tree and flattened to a token stream, then an [LCS](https://en.wikipedia.org/wiki/Longest_common_subsequence) diff reports *every* differing token, categorized (tag / attribute / text / comment). Parsing ignores only genuinely insignificant things: attribute order, inter-block whitespace, and boolean-attribute spelling.
