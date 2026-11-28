@@ -110,9 +110,11 @@ const chartUrl = (
  * GitHub theme (transparent background, Chart.js v4). Returned as a
  * Markdown-embeddable HTML string for the README's mdeval markers.
  *
- * GitHub hides elements whose href ends in #gh-*-mode-only based on the GitHub
- * theme. A <picture> media query follows the OS theme instead, and the fragment
- * on an <img> src is lost when GitHub proxies it through camo.
+ * GitHub's CSS hides elements whose href ends in #gh-*-mode-only based on the
+ * GitHub theme. A <picture> media query follows the OS theme instead. The
+ * fragment must be on a link href: the CSS ignores <img> src, and the links
+ * GitHub generates around Markdown images point at a camo URL that hex-encodes
+ * the fragment.
  * See notes/gfm-renderer-comparison/readme-charts.md
  */
 export const buildBarChart = (input: BarChartInput) => {
