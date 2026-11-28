@@ -14,7 +14,7 @@
     "bench": "pnpm build:native && node scripts/bench.ts",
     "report": "pnpm build:native && mdeval README.md",
     "generate": "pnpm fetch:github && MANTEN_UPDATE_SNAPSHOTS=1 pnpm test && pnpm diffs && pnpm report",
-    "check": "pnpm type-check && pnpm test && mdeval --check README.md && pnpm diffs && git diff --exit-code -- README.md results && git ls-files --others --exclude-standard -- results | (! grep .)"
+    "check": "pnpm type-check && pnpm test && mdeval --check README.md && pnpm diffs && git diff --exit-code -- README.md results tests/.manten.snap && git ls-files --others --exclude-standard -- results | (! grep .)"
   },
   "dependencies": {
     "@khanacademy/simple-markdown": "^2.2.3",

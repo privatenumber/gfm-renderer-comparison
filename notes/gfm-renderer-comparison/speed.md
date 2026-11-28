@@ -13,7 +13,7 @@ Before this change, the README's top mdeval block called `computeSpeed()`, which
 
 Now `pnpm check` runs `mdeval --check README.md`, and it passes on repeated runs as long as `speed.json` does not change.
 
-`computeSpeed()` throws when `speed.json` does not list every current renderer at its current version, so the README cannot show figures for code that no longer runs. Adding a case does not require a new benchmark: the README shows the corpus size from `speed.json`, which describes the corpus that was measured.
+`computeSpeed()` throws when `speed.json` does not list every current renderer at its current package version, so the README cannot show figures for a removed renderer or an older package version. The guard does not see adapter changes, such as a new option or plugin, because those keep the same name and version. Adding a case does not require a new benchmark: the README shows the corpus size from `speed.json`, which describes the corpus that was measured.
 
 ## Measured noise
 
@@ -42,7 +42,7 @@ hoedown and pulldown-cmark take about 54-56 µs per call, close to that threshol
 
 ## The 5% tie rule
 
-Decision: treat renderers whose means are within 5% (`tieRatio` in [lib/report/speed.ts](../../lib/report/speed.ts)) of the fastest or slowest mean as tied. The observed swaps were 1-4% apart, and 5% covers them with a small margin. The next renderer after the top two (md4w, 0.066 ms in the committed run) is 22% behind, so the rule does not merge clearly different results.
+Decision: treat renderers whose means are within 5% (`tiePercent` in [lib/report/speed.ts](../../lib/report/speed.ts)) of the fastest or slowest mean as tied. The observed swaps were 1-4% apart, and 5% covers them with a small margin. The next renderer after the top two (md4w, 0.066 ms in the committed run) is 24% slower than the fastest (66,438 ns against pulldown-cmark's 53,519 ns), so the rule does not merge clearly different results.
 
 The table still ranks every renderer by its mean and shows the exact ratio. Only the verdict text groups renderers.
 
@@ -51,4 +51,5 @@ The table still ranks every renderer by its mean and shows the exact ratio. Only
 - Repeated idle runs swap neighbors that are more than 5% apart: increase `tieRatio`, or report the median of several runs.
 - The benchmark moves to dedicated or CI hardware with lower noise: a smaller ratio could separate the top two.
 - A renderer upgrade changes the top or bottom group: `pnpm bench` is required anyway, because `computeSpeed()` rejects a version mismatch.
+- An adapter's options or plugins change: its figures in `speed.json` are stale even though `computeSpeed()` accepts them, so run `pnpm bench`.
 - mitata changes its batching defaults or the stats it reports: recheck the `calls` field in `scripts/bench.ts`.

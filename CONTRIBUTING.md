@@ -35,7 +35,7 @@ Five renderers bind to compiled engines. Every renderer is required: if one fail
 ## Commands
 
 - `pnpm generate`: regenerate every artifact that follows from the cases and renderers. It runs `fetch:github`, records snapshots (`MANTEN_UPDATE_SNAPSHOTS=1 pnpm test`), then runs `diffs` and `report`. Run it after you add or edit a case or a renderer. It does not benchmark or fetch metadata.
-- `pnpm check`: run before you open a PR. It type-checks, runs the tests, checks that the README is current (`mdeval --check`), and regenerates `results/diffs/`. It fails if that regeneration changes or adds any file under `results/`, or if `README.md` or `results/` has unstaged changes, so stage your changes first.
+- `pnpm check`: run before you open a PR. It type-checks, runs the tests, checks that the README is current (`mdeval --check`), and regenerates `results/diffs/`. It fails if `README.md`, `results/`, or the test snapshots (`tests/.manten.snap`) have unstaged changes, including files that the tests and the diff regeneration just wrote, or if it adds an untracked file under `results/`. The tests record a missing snapshot instead of failing, so this also catches a new case or renderer whose snapshots were never recorded. Stage your changes first.
 - `pnpm bench`: benchmark every renderer and write `results/speed.json`, which the README's speed section reads. Run it on an idle machine (it warns when the load average is high) when a renderer is added, removed, or upgraded. `pnpm report` fails until `speed.json` lists every current renderer at its current version.
 - `pnpm fetch:github`: fetch GitHub's `/markdown` API rendering of each case into `corpus/<category>/<id>.html`. It fetches only cases whose `.html` is missing or whose markdown changed since the last fetch, as recorded in `corpus/github-api-hashes.json`. Set `FORCE=1` to refetch all. Needs a GitHub token via `gh auth token` or `GITHUB_TOKEN`.
 - `pnpm fetch:meta`: fetch each renderer's repository, release date, and last commit into `results/renderer-metadata.json`. Any failed request (such as a rate limit) fails the run without writing the file.
@@ -68,4 +68,4 @@ After adding one:
 3. Run `pnpm generate` to record its snapshots and regenerate the diffs and the README.
 4. Stage everything, then run `pnpm check`.
 
-Upgrading a renderer also needs `pnpm fetch:meta`, `pnpm bench`, and `pnpm generate`.
+Upgrading a renderer also needs `pnpm fetch:meta`, `pnpm bench`, and `pnpm generate`. Changing an adapter's options or plugins needs `pnpm bench` and `pnpm generate`.

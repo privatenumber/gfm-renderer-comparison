@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 
+import { writeFileAtomic } from './utils/write-file-atomic.ts';
+
 /**
  * corpus/github-api-hashes.json maps each case id to the sha256 of the markdown
  * that `pnpm fetch:github` sent to the GitHub API for its cached `.html`. A
@@ -27,5 +29,5 @@ export const readGithubApiHashes = async (): Promise<GithubApiHashes> => {
 
 export const writeGithubApiHashes = async (hashes: GithubApiHashes) => {
 	const sorted = Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-	await fs.writeFile(manifestUrl, `${JSON.stringify(sorted, null, '\t')}\n`);
+	await writeFileAtomic(manifestUrl, `${JSON.stringify(sorted, null, '\t')}\n`);
 };

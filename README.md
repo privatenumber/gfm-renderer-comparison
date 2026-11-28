@@ -5,7 +5,7 @@ import { code } from 'md-pen';
 
 import { renderers } from './lib/renderers/index.ts';
 import { computeAccuracy } from './lib/report/accuracy.ts';
-import { computeSpeed } from './lib/report/speed.ts';
+import { computeSpeed, tiePercent } from './lib/report/speed.ts';
 import { buildRendererTable, linkRenderer } from './lib/report/renderers.ts';
 
 const accuracy = await computeAccuracy();
@@ -23,14 +23,16 @@ const leadNote = leaders => (leaders.length > 1
 	? `, ahead of ${leaders.slice(1).map(name => code(name)).join(', ')} by less than one case's worth`
 	: '');
 
-// Renderers within 5% of the fastest (or slowest) mean are within run-to-run
-// noise of each other, so they are listed together.
-const listRenderers = (names: string[], format: (name: string) => string) => (
-	new Intl.ListFormat('en', { type: 'conjunction' }).format(names.map(format))
-	+ (names.length > 1 ? ' (within 5% of each other)' : '')
+// Renderers within tiePercent of the fastest (or slowest) mean are within
+// run-to-run noise of each other, so they are listed together.
+const formatList = (names: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(names);
+const listTied = (names: string[], format: (name: string) => string) => (
+	formatList(names.map(format))
+	+ (names.length > 1 ? ` (within ${tiePercent}% of each other)` : '')
 );
-const fastestLabel = listRenderers(speed.summary.fastest, linkRenderer);
-const slowestLabel = listRenderers(speed.summary.slowest, code);
+const fastestLabel = listTied(speed.summary.fastest, linkRenderer);
+const slowestLabel = listTied(speed.summary.slowest, code);
+const fastestFive = formatList(speed.summary.ranking.slice(0, 5).map(name => code(name)));
 -->
 
 Compares JavaScript GFM renderers against **GitHub's own markdown rendering** for accuracy and speed. There's no maintained drop-in "render like GitHub" package, so this benchmarks the field (pure-JS parsers, WASM/native engines, and a composed pipeline) against two ground-truth sets.
@@ -221,7 +223,7 @@ Reference HTML from the cmark-gfm spec suite (unsanitized; no `rel="nofollow"`, 
 Single mixed workload: the entire <!--mdeval speed.corpusKb-->6.5<!--/mdeval--> KB fixture corpus rendered per op (`mitata`, <!--mdeval speed.context-->node 26.13.0, Apple M2 Max<!--/mdeval-->).
 
 > [!NOTE]
-> The figures come from the last `pnpm bench` run on one machine (`results/speed.json`), so treat them as relative, not absolute. Renderers within about 5% of each other can swap places between runs, so the verdict lists them together.
+> The figures come from the last `pnpm bench` run on one machine (`results/speed.json`), so treat them as relative, not absolute. Renderers within <!--mdeval tiePercent-->5<!--/mdeval-->% of each other can swap places between runs, so the verdict lists them together.
 
 <!--mdeval block(speed.table)-->
 | Rank | Renderer | Avg / render | Throughput | Relative |
@@ -259,7 +261,7 @@ Single mixed workload: the entire <!--mdeval speed.corpusKb-->6.5<!--/mdeval--> 
 ### Speed
 
 - **Fastest:** <!--mdeval fastestLabel-->[`pulldown-cmark`](https://github.com/raphlinus/pulldown-cmark) and [`hoedown`](https://github.com/hoedown/node-hoedown) (within 5% of each other)<!--/mdeval-->. **Slowest:** <!--mdeval slowestLabel-->`remark-rehype`<!--/mdeval-->.
-- **Native and WASM engines take 6 of the top 7 places**: the directly-bound Rust crates (`pulldown-cmark`, `comrak`), native C (`hoedown`, `cmark-gfm`), and the two [md4c](https://github.com/mity/md4c)-based engines: the WASM build `md4w` and the Zig port `md4x` (an N-API addon). The unified/micromark pipeline (`micromark`, `remark-rehype`) is slowest (trading speed for correctness), and `marked-github` pays for running syntax highlighting.
+- **Fastest five:** <!--mdeval fastestFive-->`pulldown-cmark`, `hoedown`, `md4w`, `md4x`, and `nano-markdown`<!--/mdeval-->. The native and WASM engines in this comparison are the directly-bound Rust crates (`pulldown-cmark`, `comrak`), native C (`hoedown`, `cmark-gfm`), and the two [md4c](https://github.com/mity/md4c)-based engines: the WASM build `md4w` and the Zig port `md4x` (an N-API addon). The unified/micromark pipeline (`micromark`, `remark-rehype`) trades speed for correctness, and `marked-github` pays for running syntax highlighting.
 - **`comrak` is a strong all-rounder:** the closest single engine to the GitHub API and the only renderer that structurally matches every GFM spec example, at native Rust speed. `cmark-gfm` misses 11 spec examples (9 emphasis, 2 HTML comments): the npm package bundles the C engine at `0.29.0.gfm.0`, older than the spec's `0.29.0.gfm.13`. Those 9 emphasis examples are where `comrak` pulls ahead: GitHub collapses nested strong emphasis there, and `comrak` is the only renderer that matches it ([details](notes/gfm-renderer-comparison/scoring.md#commonmark-029-emphasis-examples)).
 
 ### Why no renderer matches the API

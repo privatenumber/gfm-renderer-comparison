@@ -107,6 +107,15 @@ const prettyHtml = (html: string): string => {
 const diffsDirectory = fileURLToPath(new URL('../results/diffs/', import.meta.url));
 await fs.mkdir(diffsDirectory, { recursive: true });
 
+// Remove the diffs of renderers that were removed or renamed, so a stale file
+// can't pass `pnpm check`. Only `.diff` files are generated here.
+const currentDiffs = new Set(renderers.map(renderer => `${renderer.name}.diff`));
+await Promise.all(
+	(await fs.readdir(diffsDirectory))
+		.filter(file => file.endsWith('.diff') && !currentDiffs.has(file))
+		.map(file => fs.rm(join(diffsDirectory, file))),
+);
+
 const cases = await loadCases();
 // Pre-read + pre-format every expected file once (each is compared against every
 // renderer), concurrently and keyed by case.

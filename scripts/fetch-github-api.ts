@@ -3,6 +3,7 @@ import { setTimeout } from 'node:timers/promises';
 
 import { loadCases } from '../lib/corpus.ts';
 import { hashMarkdown, readGithubApiHashes, writeGithubApiHashes } from '../lib/github-api-hashes.ts';
+import { writeFileAtomic } from '../lib/utils/write-file-atomic.ts';
 
 /**
  * Fetches GitHub's rendering of every fixture case via the REST Markdown API
@@ -87,11 +88,13 @@ for (const caseItem of cases) {
 		continue;
 	}
 
+	// Drop the case's hash until its new .html is in place. Both files are
+	// replaced atomically, and the hash is recorded only after the .html, so an
+	// interrupted run never pairs a hash with a partial or mismatched response.
+	delete hashes[caseItem.id];
 	await fs.mkdir(categoryDirectory, { recursive: true });
 	const html = await renderViaGitHub(caseItem.markdown, token);
-	await fs.writeFile(outputPath, html);
-	// Record the hash only after its .html is written, so an interrupted run
-	// refetches the case instead of trusting a partial write.
+	await writeFileAtomic(outputPath, html);
 	hashes[caseItem.id] = hash;
 	await writeGithubApiHashes(hashes);
 	fetched += 1;

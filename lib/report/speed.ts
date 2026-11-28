@@ -26,10 +26,12 @@ export type SpeedResults = {
 };
 
 /**
- * Renderers whose means are within this ratio of each other are reported as tied.
- * Repeated runs on one machine swap neighbors that are 2-3% apart.
+ * Renderers whose means are within this percentage of the fastest (or slowest)
+ * mean are reported as tied. Repeated runs on one machine swapped the top two,
+ * which were 1-4% apart (notes/gfm-renderer-comparison/speed.md).
  */
-const tieRatio = 1.05;
+export const tiePercent = 5;
+const tieRatio = 1 + tiePercent / 100;
 
 export type SpeedReport = {
 	/** Markdown table: avg render time, throughput, and relative speed per renderer. */
@@ -43,6 +45,8 @@ export type SpeedReport = {
 		fastest: string[];
 		/** Every renderer within `tieRatio` of the slowest mean. */
 		slowest: string[];
+		/** Every renderer, fastest mean first. */
+		ranking: string[];
 	};
 };
 
@@ -87,6 +91,7 @@ export const computeSpeed = async (): Promise<SpeedReport> => {
 		summary: {
 			fastest: rows.filter(row => row.avgNs / fastestNs <= tieRatio).map(row => row.name),
 			slowest: rows.filter(row => slowestNs / row.avgNs <= tieRatio).map(row => row.name),
+			ranking: rows.map(row => row.name),
 		},
 	};
 };
