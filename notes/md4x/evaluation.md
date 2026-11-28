@@ -19,7 +19,7 @@ On the 112-case API corpus, md4x's mean similarity is 0.023 higher than md4w's (
 
 - **md4w's heading anchors, +0.019 for md4x (6 cases):** md4w's renderer adds an `<a class="anchor">` to every heading, and it has no option to turn that off. This is most of md4x's lead.
 - **Alerts and footnotes, +0.010 for md4x (7 cases):** md4w does not support them. md4x does, in a shape that differs from GitHub's but still scores closer.
-- **The md4w adapter's flags, +0.002 for md4x (1 case, `gfm/autolink-email`):** [`adapters/md4w.ts`](../../lib/renderers/adapters/md4w.ts) does not set `PERMISSIVE_EMAIL_AUTO_LINKS`, so md4w does not link email addresses. md4x always does.
+- **The md4w adapter's flags, +0.002 for md4x (1 case, `gfm/autolink-email`):** [`adapters/md4w.ts`](../../lib/renderers/adapters/md4w.ts) did not set `PERMISSIVE_EMAIL_AUTO_LINKS` at the time, so md4w did not link email addresses. The adapter now sets it (see [adapter-options.md](../gfm-renderer-comparison/adapter-options.md)), which removes this part of the gap.
 - **Math, −0.003 for md4x (2 cases):** md4x writes `<x-equation>`, which scores lower than md4w's plain text.
 - **Parser changes in md4x, −0.004 for md4x (the first 2 rows of the table below), and 1 untraced case, −0.001** (`gfm/autolink-trailing-punctuation`).
 
