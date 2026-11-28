@@ -9,12 +9,12 @@ Do not add a position score here. A position benchmark belongs in a separate pro
 ## Why
 
 - **There is no ground truth to compare against.** Every score in this project measures agreement with GitHub's HTML. GitHub returns no positions. The CommonMark spec does not define node ranges either, so each parser has its own conventions. Examples: whether the end of a range is inclusive, whether a column counts bytes, UTF-16 units, or characters, and whether a setext heading ends at its underline.
-- **Most renderers would have no score.** Of the 18 renderers, 8 expose positions in some form. 4 report them for inline nodes such as links: remark (mdast `position`), markdown-rs (`to_mdast()`), comrak (`sourcepos`), and pulldown-cmark (`into_offset_iter()`). Among the others:
+- **Most renderers would have no score.** Of the 19 renderers, 8 expose positions in some form. 4 report them for inline nodes such as links: remark (mdast `position`), markdown-rs (`to_mdast()`), comrak (`sourcepos`), and pulldown-cmark (`into_offset_iter()`). Among the others:
   - commonmark.js has block positions only ([commonmark.js#155](https://github.com/commonmark/commonmark.js/issues/155)).
   - markdown-it has block line ranges only (`token.map`).
   - The cmark-gfm npm binding emits block `data-sourcepos` attributes only.
   - micromark exposes the same engine as remark.
-  - marked, md4w, and the small parsers have no positions.
+  - marked, md4w, md4x, and the small parsers have no positions.
 - **The strategies that scale need tools this project does not have.** Two candidate sources of expected ranges both fail on their own:
   - **One reference parser:** it scores 100% by definition, and its bugs count against every other parser. cmark-gfm, the natural reference, has open position bugs ([cmark-gfm#222](https://github.com/github/cmark-gfm/issues/222), [cmark#660](https://github.com/commonmark/cmark/issues/660)).
   - **Agreement across parsers:** parsers that share code share bugs. comrak inherits cmark-gfm's line shift after a reference definition, and remark, micromark, and markdown-rs are one family.

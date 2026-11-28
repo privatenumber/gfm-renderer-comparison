@@ -48,4 +48,4 @@ Drop an adapter into `lib/renderers/adapters/` — the loader discovers it autom
 - **Pure-JS / npm package:** a single file `<name>.ts` that default-exports `defineRenderer({ name, render })`.
 - **Compiled engine (Rust crate or C):** a directory `<name>/` whose `index.ts` guards on `existsSync('binding.node')` and exports `null` when unbuilt (see `comrak/` or `hoedown/`), plus a `build.ts`. For Rust crates, pass `registry: 'crates'` and an explicit `version` to `defineRenderer`.
 
-After adding one, run `MANTEN_UPDATE_SNAPSHOTS=1 pnpm test` (record snapshots), then `pnpm report` and `pnpm diffs` to refresh the generated artifacts.
+After adding one, run `MANTEN_UPDATE_SNAPSHOTS=1 pnpm test` (record snapshots), then `pnpm fetch:meta` (fetches its repository, release, and last-commit dates for the README; needs a GitHub token), `pnpm report`, and `pnpm diffs` to refresh the generated artifacts.

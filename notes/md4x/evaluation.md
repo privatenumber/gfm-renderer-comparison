@@ -7,7 +7,7 @@ Evaluated at md4x 0.0.30 (published Sun Sep 13 2026) on Sat Nov 28 2026, with No
 [`adapters/md4x.ts`](../../lib/renderers/adapters/md4x.ts) calls `renderToHtml(markdown)` with no options.
 
 - **No parser flags exist.** The README says "The markdown dialect is fixed: no entry point takes parser flags" ([README at v0.0.30](https://github.com/unjs/md4x/blob/v0.0.30/README.md?plain=1#L424)). Tables, strikethrough, task lists, and URL, `www.`, and email autolinks are always on. Raw HTML passes through, and soft line breaks stay soft. There is no tagfilter ([unjs/md4x#25](https://github.com/unjs/md4x/issues/25)).
-- **`headingIds` stays off.** GitHub's `/markdown` API adds no heading ids. On the 108-case corpus before #2 to #5 added cases, turning `headingIds` on lowered md4x's mean similarity from 0.863 to 0.859.
+- **`headingIds` stays off.** GitHub's `/markdown` API adds no heading ids. Turning `headingIds` on lowers md4x's mean similarity on the 112-case API corpus from 0.857 to 0.853.
 - **The import is `md4x/napi`, not `md4x`.** Under Node.js both resolve to `lib/napi.mjs`, the prebuilt N-API addon (the `node` condition of the `.` export). The root entry's types (`lib/types.d.mts`) declare only shared types, not `renderToHtml`, so `tsc` rejects `import { renderToHtml } from 'md4x'`. `lib/napi.d.mts` declares the functions.
 - **The renderer is native, not WASM.** In the speed table, md4x runs as an N-API addon, and md4w runs as WASM.
 
