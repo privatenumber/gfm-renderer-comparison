@@ -58,7 +58,7 @@ export const computeAccuracy = async (): Promise<AccuracyReport> => {
 	const categories = [...new Set(cases.map(caseItem => caseItem.category))];
 
 	// Pre-read every expected HTML file once, concurrently, keyed by case — far
-	// cheaper than re-reading per renderer (each file is compared against all 18).
+	// cheaper than re-reading per renderer (each file is compared against every renderer).
 	const expectedHtml = new Map(
 		await Promise.all(cases.map(async caseItem => [
 			caseItem,

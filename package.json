@@ -32,6 +32,7 @@
     "marked-footnote": "^1.4.0",
     "marked-highlight": "^2.2.4",
     "md4w": "^0.2.7",
+    "md4x": "^0.0.30",
     "micro-down": "^1.6.2",
     "micromark": "^4.0.2",
     "micromark-extension-gfm": "^3.0.0",

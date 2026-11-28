@@ -104,8 +104,8 @@ const diffsDirectory = fileURLToPath(new URL('../results/diffs/', import.meta.ur
 await fs.mkdir(diffsDirectory, { recursive: true });
 
 const cases = await loadCases();
-// Pre-read + pre-format every expected file once (each is compared against all
-// 18 renderers), concurrently and keyed by case.
+// Pre-read + pre-format every expected file once (each is compared against every
+// renderer), concurrently and keyed by case.
 const expectedPretty = new Map(
 	await Promise.all(cases.map(async fixtureCase => [
 		fixtureCase,
